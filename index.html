@@ -239,7 +239,10 @@
     background:linear-gradient(180deg,rgba(2,10,22,.14) 0%,rgba(2,10,22,.4) 42%,rgba(2,10,22,.88) 100%);
     padding:calc(var(--safe-top) + 12px) calc(min(var(--safe-right) + var(--stage-right-pad),110px) + 12px) calc(max(var(--safe-bottom),var(--stage-bottom-pad)) + 12px) calc(var(--safe-left) + 12px)}
   .overlay.show{display:flex}
-  .panel{width:min(600px,100%);max-height:100%;overflow-y:auto;border-radius:26px;padding:18px 16px 14px;
+  /* lobby above every in-stage effect layer (banner/cut-in/VS/controls):
+     nothing invisible may sit over the invite buttons */
+  #lobby{z-index:40}
+  .panel{position:relative;z-index:1;width:min(600px,100%);max-height:100%;overflow-y:auto;border-radius:26px;padding:18px 16px 14px;
     background:linear-gradient(165deg,rgba(10,34,64,.95),rgba(4,18,38,.97));
     border:1.5px solid rgba(255,255,255,.24);box-shadow:0 24px 60px rgba(0,0,0,.62);backdrop-filter:blur(10px);
     scrollbar-width:none}
@@ -292,11 +295,20 @@
     text-overflow:ellipsis;-webkit-user-select:text;user-select:text;
     -webkit-touch-callout:default;touch-action:manipulation}
   #inviteLink:focus{outline:2px solid #ffe45e;outline-offset:1px}
-  /* #stage .panel * sets touch-action:pan-y with higher specificity;
-     the link field must keep manipulation + text selection so a
-     long-press can offer Copy */
-  #stage .panel #inviteLink{touch-action:manipulation;
-    -webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+  /* Invite controls: the panel is a scroll container inside a 90deg
+     rotated stage, and in-app browsers were eating taps on these
+     buttons as scroll gestures (click never fired). touch-action:none
+     + explicit stacking + pointerdown handling (JS) makes every tap
+     land. The link field is a tap target that opens the unrotated
+     sheet, where long-press Copy actually works. */
+  #inviteBox{position:relative;z-index:3}
+  #stage .panel #inviteBox button,
+  #stage .panel #botBox button,
+  #stage .panel #inviteBox a.bigbtn{position:relative;z-index:4;
+    pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
+  #stage .panel #inviteLink{position:relative;z-index:4;cursor:pointer;
+    pointer-events:auto;touch-action:none;
+    -webkit-user-select:text;user-select:text;-webkit-touch-callout:none}
   #inviteLinkWrap.attention #inviteLink{border-color:#ffe45e;
     box-shadow:0 0 0 3px rgba(255,228,94,.35),0 0 22px rgba(255,228,94,.45)}
   #inviteHint{margin:6px 2px 0;font-size:12.5px;line-height:1.55;
@@ -447,6 +459,29 @@
     font-weight:800;color:#ffe45e;white-space:pre-line}
   #sheetStatus:empty,#sheetSafariGuide:empty{display:none}
   @media (min-width:700px){#linkSheet{align-items:center}}
+  #linkSheet button,#linkSheet a.bigbtn{position:relative;z-index:2;
+    pointer-events:auto;touch-action:manipulation;-webkit-touch-callout:none}
+  /* ---- always-visible Safari jump button (physical bottom-left) ----
+     OUTSIDE the rotated #stage and above it, so it is readable and
+     tappable in portrait in-app browsers where share/copy are greyed
+     out. Always visible, including during a match (shrunk then). */
+  #safariJumpBtn{position:fixed;z-index:9000;
+    left:calc(env(safe-area-inset-left,0px) + 12px);
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
+    display:flex;align-items:center;gap:6px;min-height:48px;
+    padding:10px 16px;border-radius:999px;text-decoration:none;
+    border:2px solid rgba(255,255,255,.75);color:#fff;
+    background:linear-gradient(180deg,#ffb02e,#e07b00);
+    font-size:15px;font-weight:900;white-space:nowrap;
+    text-shadow:0 1.5px 3px rgba(0,0,0,.5);
+    box-shadow:0 6px 0 rgba(0,0,0,.42),0 14px 28px rgba(0,0,0,.45),
+      inset 0 2px 6px rgba(255,255,255,.45);
+    pointer-events:auto;touch-action:manipulation;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #safariJumpBtn:active{transform:translateY(4px);
+    box-shadow:0 2px 0 rgba(0,0,0,.42),0 8px 18px rgba(0,0,0,.4)}
+  body.inmatch #safariJumpBtn{min-height:40px;padding:7px 12px;
+    font-size:13px;opacity:.94}
 </style>
 </head>
 <body>
@@ -539,11 +574,11 @@
 
     <div id="inviteBox">
       <div class="rowLabel">2人で遊ぶ（招待リンク対戦）</div>
-      <button class="bigbtn blue" id="shareBtn" type="button">📤 共有で招待リンクを送る</button>
+      <button class="bigbtn blue" id="shareBtn" type="button">📤 招待リンクを送る</button>
       <div id="inviteLinkWrap">
         <input id="inviteLink" type="text" readonly value="" aria-label="招待リンク（タップで大きく表示）"
           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-        <p id="inviteHint">まず「共有で送る」が確実。リンク欄をタップすると長押しコピー用の大きな画面が開くよ。</p>
+        <p id="inviteHint">ボタンを押すと送信画面が開くよ。共有・コピー・長押しが使えるよ。</p>
       </div>
       <div class="inviteBtnRow" id="inviteBtnRow">
         <button class="bigbtn ghost" id="copyBtn" type="button">📋 コピーする</button>
@@ -590,6 +625,8 @@
   </div>
 </div>
 </div>
+
+<a id="safariJumpBtn" href="#" aria-label="Safariで開く">🧭 Safariで開く</a>
 
 <div id="linkSheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheetCard">
@@ -2683,6 +2720,25 @@ function isInAppBrowser(){
     return true;
   return false;
 }
+function isIOSDevice(){
+  return /iPhone|iPad|iPod/.test(navigator.userAgent||"")||
+    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+}
+function isAlreadySafari(){
+  var ua=navigator.userAgent||"";
+  return isIOSDevice()&&/Safari\//.test(ua)&&
+    !/CriOS|FxiOS|EdgiOS|OPiOS|Line\//i.test(ua)&&!isInAppBrowser();
+}
+function safariJumpURL(){
+  var url=safariURL();
+  /* LINE honours openExternalBrowser=1 on the https URL itself.
+     Other iOS in-app browsers ignore it, but the x-safari-https
+     scheme is registered by Safari and jumps out of the webview. */
+  if(isLineBrowser()||!isIOSDevice())return url;
+  if(/^https:/.test(url))return "x-safari-"+url;
+  if(/^http:/.test(url))return "x-safari-"+url;
+  return url;
+}
 var linkTrouble=false; /* set after any share/copy failure: Safari help stays visible */
 function linkToSend(){
   /* guest: the link that reopens THIS room (for pasting into Safari);
@@ -2696,10 +2752,11 @@ function safariGuideText(){
       +(role==="guest"?"この部屋のまま開き直すよ。"
                       :"Safari側で新しい招待リンクが作られるよ。");
   if(isInAppBrowser())
-    return "🧭 このアプリ内ブラウザではコピーが止まることがあるよ。\n"
-      +"Safariで開くには: 上の「共有で招待リンクを送る」→ メニューで"
-      +"「Safariで開く」か「コピー」を選んで、Safariのアドレス欄に貼ってね。\n"
-      +"相手に送るだけなら、共有ボタンからLINEなどにそのまま送れるよ。";
+    return "🧭 このアプリ内ブラウザでは共有・コピーが止まることがあるよ。\n"
+      +"左下の「🧭 Safariで開く」ボタン（この画面では下の金色ボタン）で"
+      +"Safariに移ってから送るのが確実だよ。\n"
+      +"移れないときは、上のリンクを長押し→「コピー」して"
+      +"Safariのアドレス欄に貼ってね。";
   return "🧭 Safariでは「共有で招待リンクを送る」がいちばん確実だよ。"
     +"コピーがうまくいかないときは、上のリンクを長押し→「コピー」してね。";
 }
@@ -2714,28 +2771,31 @@ function updateInviteLink(){
     sheetLink.value=linkToSend();
   var safariLabel=isLineBrowser()
     ?(role==="guest"?"🧭 Safariで開き直す":"🧭 Safariで開いてから送る")
-    :"🧭 Safariで開く方法";
+    :"🧭 Safariで開く";
   var safari=$("safariBtn");
   if(safari){
-    safari.href=safariURL();
+    safari.href=safariJumpURL();
     safari.style.display=(inapp||linkTrouble)?"flex":"none";
     safari.textContent=safariLabel;
   }
+  /* sheet Safari button + fixed bottom-left button: always visible */
   var sheetSafari=$("sheetSafariBtn");
   if(sheetSafari){
-    sheetSafari.href=safariURL();
-    sheetSafari.style.display=(inapp||linkTrouble)?"flex":"none";
+    sheetSafari.href=safariJumpURL();
+    sheetSafari.style.display="flex";
     sheetSafari.textContent=safariLabel;
   }
+  var jump=$("safariJumpBtn");
+  if(jump)jump.href=safariJumpURL();
   var guide=$("sheetSafariGuide");
-  if(guide)guide.textContent=(inapp||linkTrouble)?safariGuideText():"";
+  if(guide)guide.textContent=safariGuideText();
   var hint=$("inviteHint");
   if(hint){
     hint.textContent=isLineBrowser()
-      ?"まず「共有で送る」。だめならSafariで開いてから送ってね。"
+      ?"ボタンを押すと送信画面が開くよ。だめなら左下のSafariボタンで移ってね。"
       :(inapp
-        ?"まず「共有で送る」。アプリ内はコピーが止まることがあるよ。"
-        :"まず「共有で送る」。リンク欄タップで長押し画面が開くよ。");
+        ?"ボタンを押すと送信画面が開くよ。共有が灰色なら左下のSafariボタンへ。"
+        :"ボタンを押すと送信画面が開くよ。共有・コピー・長押しが使えるよ。");
   }
 }
 function parseInvite(){
@@ -3327,7 +3387,7 @@ $("diffSeg").addEventListener("click",function(e){
   var btns=$("diffSeg").querySelectorAll("button");
   btns.forEach(function(b){b.classList.toggle("on",b===btn);});
 });
-$("botBtn").addEventListener("click",function(){
+bindTap($("botBtn"),function(){
   destroyNet(true);
   mySide=0;guestReady=false;
   do{foeChar=Math.floor(Math.random()*CHARS.length);}while(foeChar===myChar);
@@ -3354,6 +3414,41 @@ function selectField(el){
   try{el.setSelectionRange(0,el.value.length);}catch(e){}
   return el;
 }
+/* Robust tap: click alone was unreliable in the rotated, scrollable
+   lobby inside in-app browsers (taps eaten as scroll gestures, click
+   never fired). Listen to pointer/touch directly and dedupe the
+   synthetic click that follows. immediate=true fires on press-down
+   (opening the sheet), otherwise on release (share/copy keep their
+   user-activation). */
+function bindTap(el,handler,immediate){
+  if(!el)return;
+  var lastAt=0;
+  function run(e){
+    var now=Date.now();
+    if(now-lastAt<450){if(e&&e.preventDefault)e.preventDefault();return;}
+    lastAt=now;
+    if(e&&e.preventDefault)e.preventDefault();
+    handler(e);
+  }
+  if(immediate){
+    el.addEventListener("pointerdown",run);
+    el.addEventListener("touchstart",run,{passive:false});
+  }else{
+    el.addEventListener("pointerup",function(e){
+      if(e.button&&e.button>0)return;run(e);});
+    el.addEventListener("touchend",run,{passive:false});
+  }
+  el.addEventListener("click",run);
+}
+var sheetOpenedAt=0;
+function sheetTap(handler){
+  /* the same tap that opened the sheet must not fall through onto a
+     sheet button/backdrop underneath the finger */
+  return function(e){
+    if(Date.now()-sheetOpenedAt<550)return;
+    handler(e);
+  };
+}
 function openLinkSheet(statusText){
   var sheet=$("linkSheet");
   $("sheetTitle").textContent=role==="guest"
@@ -3366,6 +3461,7 @@ function openLinkSheet(statusText){
   var link=$("sheetLink");
   link.value=linkToSend();
   sheet.hidden=false;
+  sheetOpenedAt=Date.now();
   updateInviteLink();
   $("sheetStatus").textContent=statusText||"";
   /* select all up front: long-press then offers Copy right away */
@@ -3480,41 +3576,67 @@ function shareInviteLink(){
       +"するか、下のSafari案内を見てね。");
   });
 }
-$("shareBtn").addEventListener("click",shareInviteLink);
-$("sheetShareBtn").addEventListener("click",shareInviteLink);
-$("copyBtn").addEventListener("click",copyInviteLink);
-$("sheetCopyBtn").addEventListener("click",copyInviteLink);
+/* Invite button: pressing it ALWAYS opens the unrotated sheet first
+   (on press-down, so a swallowed click cannot make it look dead).
+   Native share lives inside the sheet, where a greyed-out/blocked
+   share menu still leaves copy, long-press and the Safari button. */
+bindTap($("shareBtn"),function(){openLinkSheet();},true);
+bindTap($("sheetShareBtn"),sheetTap(shareInviteLink));
+bindTap($("copyBtn"),copyInviteLink);
+bindTap($("sheetCopyBtn"),sheetTap(copyInviteLink));
 /* tapping the lobby link opens the unrotated sheet, where long-press
    -> Copy reliably shows its menu (it often does not in the rotated
    lobby on a portrait phone) */
-$("inviteLink").addEventListener("click",function(){openLinkSheet();});
-$("sheetCloseBtn").addEventListener("click",closeLinkSheet);
+bindTap($("inviteLink"),function(){openLinkSheet();},true);
+bindTap($("sheetCloseBtn"),sheetTap(closeLinkSheet));
 $("linkSheet").addEventListener("click",function(e){
-  if(e.target===$("linkSheet"))closeLinkSheet();
+  if(e.target===$("linkSheet")&&Date.now()-sheetOpenedAt>=550)
+    closeLinkSheet();
 });
 document.addEventListener("keydown",function(e){
   if(e.code==="Escape"&&sheetOpen())closeLinkSheet();
 });
-/* Safari button: only LINE honours openExternalBrowser=1 and really
-   jumps to Safari. Everywhere else the link would just reload inside
-   the same in-app browser, so show the sheet with concrete steps. */
-function safariButtonClick(e){
-  if(isLineBrowser())return; /* LINE opens Safari for real */
-  e.preventDefault();
-  linkTrouble=true;
-  openLinkSheet();
+/* Safari jump: LINE honours openExternalBrowser=1 on the https URL;
+   other iOS in-app browsers get the x-safari-https scheme. If the
+   jump is blocked and we are still here, open the sheet so the tap
+   never looks dead. Already in Safari: just show the sheet. */
+function safariButtonClick(){
+  if(isAlreadySafari()){
+    openLinkSheet("🧭 もうSafariで開いてるよ。上の共有ボタンか"
+      +"リンク長押しコピーで相手に送ってね。");
+    return;
+  }
+  if(!isIOSDevice()&&!isLineBrowser()){
+    linkTrouble=true;
+    openLinkSheet("🧭 SafariはiPhone/iPadのブラウザだよ。"
+      +"リンクを長押し→「コピー」して相手に送ってね。");
+    return;
+  }
+  var jumpURL=safariJumpURL();
+  try{location.href=jumpURL;}catch(e){}
+  setTimeout(function(){
+    if(document.hidden)return;
+    linkTrouble=true;
+    if(sheetOpen())
+      $("sheetStatus").textContent="⚠️ Safariに移れなかったみたい。"
+        +"リンクを長押し→「コピー」して、Safariのアドレス欄に貼ってね。";
+    else
+      openLinkSheet("⚠️ Safariに移れなかったみたい。リンクを長押し→"
+        +"「コピー」して、Safariのアドレス欄に貼ってね。");
+  },1100);
 }
-$("safariBtn").addEventListener("click",safariButtonClick);
-$("sheetSafariBtn").addEventListener("click",safariButtonClick);
-$("newRoomBtn").addEventListener("click",function(){
+bindTap($("safariJumpBtn"),safariButtonClick);
+bindTap($("safariBtn"),safariButtonClick);
+bindTap($("sheetSafariBtn"),sheetTap(safariButtonClick));
+bindTap($("newRoomBtn"),function(){
   becomeHostNewRoom(); /* refreshLobbyUI puts the new link in the fields */
   clearTimeout(copyDone._h);
   $("copyBtn").textContent="📋 コピーする";
   $("sheetCopyBtn").textContent="📋 コピーする";
-  toast("新しい招待リンクを作ったよ。「共有で送る」を押してね");
-  $("waitMsg").textContent="🔄 新しいリンクを作ったよ。「共有で送る」を押してね。";
+  toast("新しい招待リンクを作ったよ。「招待リンクを送る」を押してね");
+  $("waitMsg").textContent="🔄 新しいリンクを作ったよ。「招待リンクを送る」を押してね。";
 });
-$("readyBtn").addEventListener("click",function(){
+bindTap($("readyBtn"),function(){
   guestReady=true;
   refreshLobbyUI();
   sendPresence();
