@@ -171,8 +171,10 @@
   @media (prefers-reduced-motion:reduce){
     #cutin.show #cutinRays,#cutin.show #cutinLines{animation:none;opacity:.6}
   }
+  /* z-index above .overlay (30): lobby feedback such as "copied" must
+     be visible over the lobby panel, not hidden behind it */
   #toast{position:absolute;left:50%;bottom:calc(max(var(--safe-bottom),var(--stage-bottom-pad)) + 104px);
-    transform:translateX(-50%) translateY(8px);z-index:26;background:rgba(4,18,34,.9);
+    transform:translateX(-50%) translateY(8px);z-index:45;background:rgba(4,18,34,.92);
     border:1.5px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;
     opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;max-width:calc(var(--sw)*0.94)}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -278,6 +280,25 @@
   .seg button.on{background:linear-gradient(180deg,#ffe45e,#ffb02e);color:#4a2c00;box-shadow:0 3px 10px rgba(0,0,0,.4)}
   #waitMsg{margin:12px 2px 0;font-weight:800;font-size:14.5px;color:#ffe45e;line-height:1.55;min-height:22px}
   #netDiag{margin:6px 2px 0;font-size:12.5px;font-weight:700;color:#8fb4e2;line-height:1.5;white-space:pre-line}
+  /* invite link, always visible: automatic copy fails in some in-app
+     browsers (LINE etc.), so the link itself must be selectable and
+     long-press-copyable. The page globally disables selection and
+     touch callouts for gameplay; re-enable both here. Font stays
+     16px so iOS Safari does not auto-zoom when the field is focused. */
+  #inviteLinkWrap{margin:9px 0 0}
+  #inviteLink{width:100%;min-height:46px;border-radius:13px;
+    border:1.5px solid rgba(125,211,252,.7);background:rgba(2,12,26,.88);
+    color:#bae6fd;font-size:16px;font-weight:700;padding:10px 12px;
+    text-overflow:ellipsis;-webkit-user-select:text;user-select:text;
+    -webkit-touch-callout:default;touch-action:manipulation}
+  #inviteLink:focus{outline:2px solid #ffe45e;outline-offset:1px}
+  #inviteLinkWrap.attention #inviteLink{border-color:#ffe45e;
+    box-shadow:0 0 0 3px rgba(255,228,94,.35),0 0 22px rgba(255,228,94,.45)}
+  #inviteHint{margin:6px 2px 0;font-size:12.5px;line-height:1.55;
+    color:#bcd4f2;font-weight:700}
+  .inviteBtnRow{display:flex;gap:8px}
+  .inviteBtnRow .bigbtn{flex:1;min-width:0;white-space:nowrap}
+  #safariBtn{text-decoration:none}
   details{margin:14px 0 2px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.16);border-radius:16px;padding:4px 14px}
   summary{min-height:44px;display:flex;align-items:center;font-weight:900;font-size:15px;cursor:pointer}
   details .help{font-size:13.5px;line-height:1.75;color:#dcebfb;font-weight:600;padding:0 0 12px}
@@ -342,6 +363,28 @@
     #stage.compact .seg button{min-height:28px;font-size:12px;white-space:nowrap;padding:0 2px}
     #stage.compact #waitMsg{margin:4px 2px 0;font-size:10.5px;line-height:1.35;min-height:0}
     #stage.compact #netDiag{font-size:10.5px;margin:2px 2px 0;line-height:1.4}
+    #stage.compact #inviteLinkWrap{margin:4px 0 0}
+    /* keep 16px even here: smaller text makes iOS Safari zoom on focus */
+    #stage.compact #inviteLink{min-height:38px;padding:7px 10px;border-radius:11px}
+    #stage.compact #inviteHint{margin:3px 2px 0;font-size:10.5px;line-height:1.4}
+    #stage.compact .inviteBtnRow{gap:6px}
+    /* the invite column is the tallest: trim the rest so the whole
+       lobby (incl. help) fits a phone-height stage without scrolling */
+    #stage.compact #lobby .panel{padding:5px 12px 3px}
+    #stage.compact .charCard canvas{width:28px;height:28px}
+    #stage.compact #lobby summary{min-height:22px}
+    #stage.compact .overlay{padding-top:5px;
+      padding-bottom:calc(max(var(--safe-bottom),var(--stage-bottom-pad)) + 5px)}
+    #stage.compact #lobby .panel h1{font-size:16px}
+    #stage.compact #lobby .rowLabel{margin:4px 2px 2px}
+    #stage.compact #lobby .bigbtn{min-height:34px;margin:4px 0 0}
+    #stage.compact #lobby .bigbtn.ghost{min-height:28px}
+    #stage.compact #inviteLink{min-height:36px;padding:5px 10px}
+    #stage.compact #lobby details{margin:2px 0 0}
+    /* in-app browser: the extra Safari button takes the help/net
+       lines' space so it stays on screen */
+    body.inapp #stage.compact #lobby details,
+    body.inapp #stage.compact #netDiag{display:none}
     #stage.compact #lobby details{grid-area:help;margin:4px 0 0}
     #stage.compact #lobby summary{min-height:27px;font-size:12px}
     #stage.compact #controls{padding-left:calc(var(--safe-left) + 10px);
@@ -433,7 +476,7 @@
 <div class="overlay show" id="lobby">
   <div class="panel">
     <h1><span class="ball">⚽</span> ヘッドサッカー！</h1>
-    <p class="sub">家族6キャラ、大きい頭で1対1、90秒のゴールラッシュ。左があなたのゴール、右のあいてのゴールに決めよう！音は出ないよ。</p>
+    <p class="sub">家族6キャラで1対1、90秒のゴールラッシュ。左があなたのゴール、右に決めよう！音なし。</p>
 
     <div class="rowLabel">キャラを選んでね（能力と必殺技が違うよ）</div>
     <div id="charGrid"></div>
@@ -451,10 +494,19 @@
 
     <div id="inviteBox">
       <div class="rowLabel">2人で遊ぶ（招待リンク対戦）</div>
-      <button class="bigbtn blue" id="copyBtn" type="button">🔗 招待リンクをコピーして相手に送る</button>
-      <button class="bigbtn ghost" id="newRoomBtn" type="button">新しい招待リンクを作る</button>
+      <button class="bigbtn blue" id="copyBtn" type="button">🔗 招待リンクをコピー</button>
+      <div id="inviteLinkWrap">
+        <input id="inviteLink" type="text" readonly value="" aria-label="招待リンク"
+          autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <p id="inviteHint">コピーできないときは長押し→「コピー」。LINEでは相手がSafariで開けるよ。</p>
+      </div>
+      <div class="inviteBtnRow" id="inviteBtnRow">
+        <button class="bigbtn ghost" id="shareBtn" type="button">📤 共有で送る</button>
+        <button class="bigbtn ghost" id="newRoomBtn" type="button">🔄 新しいリンク</button>
+      </div>
+      <a class="bigbtn gold" id="safariBtn" href="#" style="display:none">🧭 Safariで開く</a>
       <button class="bigbtn gold" id="readyBtn" type="button" style="display:none">✋ このキャラで準備OK！</button>
-      <p id="waitMsg">⏳ あいてを待っています…相手がリンクを開いて準備OKすると自動で始まるよ。</p>
+      <p id="waitMsg">⏳ あいて待ち。相手が準備OKすると自動で始まるよ。</p>
       <p id="netDiag"></p>
     </div>
 
@@ -2532,9 +2584,45 @@ function randomToken(bytes){
   return out;
 }
 function inviteURL(){
+  /* openExternalBrowser=1 makes LINE open the link in the phone's
+     default browser (Safari on iPhone) instead of LINE's in-app
+     browser, where clipboard access and the relay connection are
+     unreliable. Keep it as the first query parameter. */
   var base=location.href.split("#")[0].split("?")[0];
   return base+"?openExternalBrowser=1&room="+encodeURIComponent(roomCode)
     +"&k="+encodeURIComponent(roomSecret);
+}
+function safariURL(){
+  var base=location.href.split("#")[0].split("?")[0];
+  if(role==="guest"&&roomCode&&roomSecret)
+    return base+"?openExternalBrowser=1&room="+encodeURIComponent(roomCode)
+      +"&k="+encodeURIComponent(roomSecret);
+  /* host: open a fresh page in Safari (no room params, so the Safari
+     page becomes the host) and copy the invite link from there */
+  return base+"?openExternalBrowser=1";
+}
+function isInAppBrowser(){
+  var ua=navigator.userAgent||"";
+  return /Line\/|Instagram|FBAN|FBAV|Twitter|MicroMessenger|KAKAOTALK/i.test(ua);
+}
+function updateInviteLink(){
+  document.body.classList.toggle("inapp",isInAppBrowser());
+  var input=$("inviteLink");
+  if(input&&roomCode&&roomSecret)input.value=inviteURL();
+  var safari=$("safariBtn");
+  if(safari){
+    safari.href=safariURL();
+    safari.style.display=isInAppBrowser()?"flex":"none";
+    safari.textContent=role==="guest"
+      ?"🧭 Safariで開き直す"
+      :"🧭 Safariで開いてからコピー";
+  }
+  var hint=$("inviteHint");
+  if(hint){
+    hint.textContent=isInAppBrowser()
+      ?"LINE内ではコピーが失敗することがあるよ。「Safariで開いてからコピー」を押してね。長押し→「コピー」もできるよ。"
+      :"コピーできないときは長押し→「コピー」。LINEでは相手がSafariで開けるよ。";
+  }
 }
 function parseInvite(){
   try{
@@ -2744,7 +2832,7 @@ function backToLobbyAfterQuit(){
   $("lobby").classList.add("show");
   refreshLobbyUI();
   if(wasGuest)$("waitMsg").textContent="ロビーに戻ったよ。キャラを選んで準備OKすると再戦できるよ。";
-  else $("waitMsg").textContent="⏳ あいてを待っています…相手が準備OKすると自動で始まるよ。";
+  else $("waitMsg").textContent="⏳ あいて待ち。相手が準備OKすると自動で始まるよ。";
 }
 function becomeHostNewRoom(){
   destroyNet(false);
@@ -2762,13 +2850,16 @@ function becomeHostNewRoom(){
 function refreshLobbyUI(){
   var guest=(role==="guest");
   $("copyBtn").style.display=guest?"none":"flex";
-  $("newRoomBtn").style.display=guest?"none":"flex";
+  $("inviteLinkWrap").style.display=guest?"none":"block";
+  $("inviteBtnRow").style.display=guest?"none":"flex";
   $("readyBtn").style.display=guest?"flex":"none";
+  updateInviteLink();
   $("readyBtn").textContent=guestReady?"✋ 準備OK！ホストを待っています…":"✋ このキャラで準備OK！";
   if(guest&&!guestReady)
-    $("waitMsg").textContent="部屋に入ったよ！キャラを選んで「準備OK」を押すと試合が始まるよ。";
+    $("waitMsg").textContent="部屋に入ったよ！キャラを選んで「準備OK」を押すと試合が始まるよ。"
+      +(isInAppBrowser()?"うまくつながらないときは下の「Safariで開き直す」を押してね。":"");
   else if(!guest)
-    $("waitMsg").textContent="⏳ あいてを待っています…相手がリンクを開いて準備OKすると自動で始まるよ。";
+    $("waitMsg").textContent="⏳ あいて待ち。相手が準備OKすると自動で始まるよ。";
   updateNetDiag();
 }
 
@@ -3128,26 +3219,95 @@ $("botBtn").addEventListener("click",function(){
   do{foeChar=Math.floor(Math.random()*CHARS.length);}while(foeChar===myChar);
   startMatch("bot",[myChar,foeChar]);
 });
-$("copyBtn").addEventListener("click",function(){
-  var url=inviteURL();
-  function done(){toast("招待リンクをコピーしたよ！相手に送ってね");vibrate(14);
-    $("copyBtn").textContent="✅ コピーしたよ！相手に送ってね";
-    setTimeout(function(){$("copyBtn").textContent="🔗 招待リンクをコピーして相手に送る";},2600);}
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(done,function(){fallbackCopy(url,done);});
-  }else fallbackCopy(url,done);
-});
-function fallbackCopy(text,done){
-  var ta=document.createElement("textarea");
-  ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
-  document.body.appendChild(ta);ta.select();
-  try{document.execCommand("copy");done();}
-  catch(e){toast("コピーできなかった…長押しでリンクを共有してね");}
-  document.body.removeChild(ta);
+/* ---- invite link copy ----
+   Order matters on iOS: execCommand("copy") only works inside the
+   tap handler itself, so it runs FIRST, synchronously, on the
+   visible link field. The old code tried the async Clipboard API
+   first and ran the fallback from its rejection callback, outside
+   the tap, where iOS refuses it — and it ignored execCommand's
+   return value, so it claimed success even when nothing was copied.
+   If every automatic route fails, the link stays selected and
+   highlighted so a long-press -> Copy always works. */
+function selectInviteLink(){
+  var input=$("inviteLink");
+  updateInviteLink();
+  try{input.focus({preventScroll:true});}catch(e){try{input.focus();}catch(e2){}}
+  try{input.select();}catch(e){}
+  /* iOS Safari needs an explicit range; select() alone is not enough */
+  try{input.setSelectionRange(0,input.value.length);}catch(e){}
+  return input;
 }
+function copyDone(){
+  toast("招待リンクをコピーしたよ！相手に送ってね");vibrate(14);
+  $("inviteLinkWrap").classList.remove("attention");
+  $("waitMsg").textContent="✅ コピーできたよ！相手に送ってね。準備OKで自動開始。";
+  var btn=$("copyBtn");
+  btn.textContent="✅ コピーしたよ！相手に送ってね";
+  clearTimeout(copyDone._h);
+  copyDone._h=setTimeout(function(){
+    btn.textContent="🔗 招待リンクをコピー";},3200);
+}
+function copyFailed(){
+  var input=selectInviteLink();
+  $("inviteLinkWrap").classList.add("attention");
+  clearTimeout(copyFailed._h);
+  copyFailed._h=setTimeout(function(){
+    $("inviteLinkWrap").classList.remove("attention");},6000);
+  try{input.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}
+  toast("自動コピーできなかったよ。リンクを長押し→コピーしてね",3200);
+  $("waitMsg").textContent=isInAppBrowser()
+    ?"⚠️ 自動コピー失敗。長押し→「コピー」か、Safariで開いてね。"
+    :"⚠️ 自動コピー失敗。長押し→「コピー」か「共有で送る」を使ってね。";
+}
+function copyInviteLink(){
+  var url=inviteURL();
+  /* 1) synchronous copy from the visible field, inside the tap */
+  var input=selectInviteLink();
+  var ok=false;
+  try{ok=document.execCommand("copy");}catch(e){ok=false;}
+  if(ok){copyDone();return;}
+  /* 2) async Clipboard API (desktop Chrome, newer Safari) */
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(copyDone,function(){
+      /* 3) ClipboardItem variant some Safari versions require */
+      if(window.ClipboardItem&&navigator.clipboard.write){
+        try{
+          var item=new ClipboardItem({"text/plain":
+            new Blob([url],{type:"text/plain"})});
+          navigator.clipboard.write([item]).then(copyDone,copyFailed);
+          return;
+        }catch(e){}
+      }
+      copyFailed();
+    });
+  }else copyFailed();
+}
+$("copyBtn").addEventListener("click",copyInviteLink);
+/* tapping the link selects it all, ready for long-press -> Copy */
+$("inviteLink").addEventListener("click",function(){selectInviteLink();});
+$("shareBtn").addEventListener("click",function(){
+  var url=inviteURL();
+  if(navigator.share){
+    navigator.share({title:"ヘッドサッカー！",
+      text:"ヘッドサッカーで対戦しよう！このリンクをタップしてね（Safariで開くよ）",
+      url:url}).then(function(){
+        $("waitMsg").textContent="📤 送れたら相手の準備OKを待ってね。";
+      },function(err){
+        /* user closed the share sheet: not an error, do nothing */
+        if(err&&err.name==="AbortError")return;
+        copyInviteLink();
+      });
+  }else{
+    /* no share sheet (desktop etc.): copying is the same job */
+    copyInviteLink();
+  }
+});
 $("newRoomBtn").addEventListener("click",function(){
-  becomeHostNewRoom();
-  toast("新しい招待リンクを作ったよ");
+  becomeHostNewRoom(); /* refreshLobbyUI puts the new link in the field */
+  clearTimeout(copyDone._h);
+  $("copyBtn").textContent="🔗 招待リンクをコピー";
+  toast("新しい招待リンクを作ったよ。下のリンクをコピーしてね");
+  $("waitMsg").textContent="🔄 新しいリンクを作ったよ。コピーして送ってね。";
 });
 $("readyBtn").addEventListener("click",function(){
   guestReady=true;
