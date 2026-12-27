@@ -453,7 +453,7 @@ var HALF=15;              /* goal line |x| */
 var WALL=17.6;            /* back wall behind goals */
 var GOAL_H=4.7, GOAL_D=2.1;
 var CEIL=13.5;
-var BALL_R=.62;
+var BALL_R=.82;            /* big, easy-to-see ball */
 var GRAV=23;
 var MATCH_TIME=90;
 
@@ -651,7 +651,7 @@ function trySpecial(p){
   var c=CHARS[p.char],dir=goalDir(p.side),foe=P[1-p.side];
   p.gauge=0;p.kickT=.45;p.kickCd=.5;
   ball.lastTouch=p.side;ball.special=c.special;ball.specialSide=p.side;ball.specialT=0;
-  ball.x=p.x+dir*1.15;ball.y=Math.max(ball.y,.8);
+  ball.x=p.x+dir*1.3;ball.y=Math.max(ball.y,BALL_R);
   switch(c.special){
     case "shrink": /* wakako: modest shot + foe shrinks for 5s */
       ball.vx=dir*21;ball.vy=5;ball.spin=-dir*6;
@@ -913,9 +913,9 @@ function updateBall(dt){
   }
   /* trail */
   var spd=Math.hypot(ball.vx,ball.vy);
-  if(spd>13||ball.special){
+  if(spd>8||ball.special){
     trail.push({x:ball.x,y:ball.y,t:0,special:ball.special});
-    if(trail.length>26)trail.shift();
+    if(trail.length>34)trail.shift();
   }
 }
 function onGoal(side){
@@ -1032,7 +1032,7 @@ function update(dt){
     if(cf.t>cf.life||cf.y<0)confetti.splice(j,1);}
   for(var k=rings.length-1;k>=0;k--){var r=rings[k];r.t+=dt;r.r+=r.vr*dt;
     if(r.t>r.life)rings.splice(k,1);}
-  for(var m=trail.length-1;m>=0;m--){trail[m].t+=dt;if(trail[m].t>.32)trail.splice(m,1);}
+  for(var m=trail.length-1;m>=0;m--){trail[m].t+=dt;if(trail[m].t>.38)trail.splice(m,1);}
   crowdExcite=Math.max(0,crowdExcite-dt*.35);
   netRipple[0]=Math.max(0,netRipple[0]-dt*1.6);
   netRipple[1]=Math.max(0,netRipple[1]-dt*1.6);
@@ -1339,50 +1339,103 @@ function drawGoal(side){ /* side 0 = left goal in world */
   ctx.restore();
 }
 
-function drawBall(){
-  /* shadow */
-  var shScale=clamp(1-ball.y/16,.25,1);
-  ctx.fillStyle="rgba(0,40,15,"+(.38*shScale)+")";
-  ctx.beginPath();ctx.ellipse(sx(ball.x),sy(0)+3,BALL_R*SCALE*1.15*shScale,BALL_R*SCALE*.34*shScale,0,0,TAU);ctx.fill();
-  /* trail */
-  for(var i=0;i<trail.length;i++){
-    var tr=trail[i],a=(1-tr.t/.32)*.35;
-    ctx.fillStyle=tr.special==="onara"?"rgba(163,230,53,"+a+")":
-      tr.special==="shrink"||tr.special==="sakura"?"rgba(249,168,212,"+a+")":
-      tr.special==="beam"?"rgba(253,224,71,"+a+")":
-      tr.special==="drill"?"rgba(147,197,253,"+a+")":
-      tr.special?"rgba(216,180,254,"+a+")":"rgba(255,255,255,"+a+")";
-    ctx.beginPath();ctx.arc(sx(tr.x),sy(tr.y),BALL_R*SCALE*(1-tr.t),0,TAU);ctx.fill();
+function pentagonPath(cx,cy,rad,rot){
+  ctx.beginPath();
+  for(var v=0;v<5;v++){
+    var va=rot-Math.PI/2+v*TAU/5;
+    var vx=cx+Math.cos(va)*rad,vy=cy+Math.sin(va)*rad;
+    if(v===0)ctx.moveTo(vx,vy);else ctx.lineTo(vx,vy);
   }
+  ctx.closePath();
+}
+function drawBall(){
   var x=sx(ball.x),y=sy(ball.y),r=BALL_R*SCALE;
+  var groundY=sy(0)+4;
+  /* ---- shadow on the grass: dark core + soft edge + landing ring,
+         so the ball's ground position is readable even when it is high ---- */
+  var shScale=clamp(1-ball.y/15,.3,1);
+  var shW=r*1.25*shScale,shH=r*.36*shScale;
+  ctx.fillStyle="rgba(0,35,12,"+(.28*shScale)+")";
+  ctx.beginPath();ctx.ellipse(x,groundY,shW*1.45,shH*1.6,0,0,TAU);ctx.fill();
+  ctx.fillStyle="rgba(0,30,10,"+(.58*shScale)+")";
+  ctx.beginPath();ctx.ellipse(x,groundY,shW,shH,0,0,TAU);ctx.fill();
+  if(ball.y>BALL_R*1.7){
+    /* dotted drop line + ring marking where the ball is above */
+    ctx.save();
+    ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=2;
+    ctx.setLineDash([2,7]);ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(x,y+r+3);ctx.lineTo(x,groundY-2);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle="rgba(255,228,94,.85)";ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.ellipse(x,groundY,shW*1.18,shH*1.35,0,0,TAU);ctx.stroke();
+    ctx.restore();
+  }
+  /* ---- trail: fading ghost balls (tinted only during a special) ---- */
+  for(var i=0;i<trail.length;i++){
+    var tr=trail[i],k=1-tr.t/.38;
+    if(k<=0)continue;
+    var tx=sx(tr.x),ty=sy(tr.y),trr=r*(.35+.6*k);
+    var tint=tr.special==="onara"?"163,230,53":
+      tr.special==="shrink"||tr.special==="sakura"?"249,168,212":
+      tr.special==="beam"?"253,224,71":
+      tr.special==="drill"?"147,197,253":
+      tr.special?"216,180,254":null;
+    ctx.fillStyle=tint?("rgba("+tint+","+(.42*k)+")"):("rgba(255,255,255,"+(.34*k)+")");
+    ctx.beginPath();ctx.arc(tx,ty,trr,0,TAU);ctx.fill();
+    ctx.fillStyle="rgba(10,15,26,"+(.3*k)+")";
+    pentagonPath(tx,ty,trr*.42,ball.rot);ctx.fill();
+  }
+  /* ---- special glow behind the ball (ball itself stays white & black) ---- */
+  if(ball.special){
+    var glowCol=ball.special==="onara"?"rgba(163,230,53,.55)":
+      ball.special==="shrink"||ball.special==="sakura"?"rgba(244,114,182,.55)":
+      ball.special==="beam"?"rgba(234,179,8,.6)":
+      ball.special==="drill"?"rgba(59,130,246,.55)":"rgba(168,85,247,.55)";
+    var glow=ctx.createRadialGradient(x,y,r*.6,x,y,r*1.9);
+    glow.addColorStop(0,glowCol);glow.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.fillStyle=glow;
+    ctx.beginPath();ctx.arc(x,y,r*1.9,0,TAU);ctx.fill();
+  }
+  /* ---- the ball: classic white with bold black pentagons ---- */
   ctx.save();
-  var grad=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.15,x,y,r);
-  if(ball.special==="shrink"||ball.special==="sakura"){grad.addColorStop(0,"#fdf2f8");grad.addColorStop(1,"#f472b6");}
-  else if(ball.special==="onara"){grad.addColorStop(0,"#f7fee7");grad.addColorStop(1,"#84cc16");}
-  else if(ball.special==="beam"){grad.addColorStop(0,"#fefce8");grad.addColorStop(1,"#eab308");}
-  else if(ball.special==="drill"){grad.addColorStop(0,"#eff6ff");grad.addColorStop(1,"#3b82f6");}
-  else{grad.addColorStop(0,"#ffffff");grad.addColorStop(1,"#cbd5e1");}
+  var grad=ctx.createRadialGradient(x-r*.38,y-r*.42,r*.12,x,y,r*1.05);
+  grad.addColorStop(0,"#ffffff");
+  grad.addColorStop(.72,"#f8fafc");
+  grad.addColorStop(1,"#c3cede");
   ctx.fillStyle=grad;
   ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
   ctx.clip();
-  /* pentagon patches */
-  ctx.fillStyle="#1e293b";
-  for(var k=0;k<5;k++){
-    var a=ball.rot+k*TAU/5;
-    var px=x+Math.cos(a)*r*.62,py=y+Math.sin(a)*r*.62;
+  /* seam lines radiating between the patches */
+  ctx.strokeStyle="rgba(10,15,26,.75)";
+  ctx.lineWidth=Math.max(1.6,r*.055);ctx.lineCap="round";
+  for(var s2=0;s2<5;s2++){
+    var sa=ball.rot-Math.PI/2+(s2+.5)*TAU/5;
     ctx.beginPath();
-    for(var v=0;v<5;v++){var va=a+v*TAU/5;
-      var vx=px+Math.cos(va)*r*.3,vy=py+Math.sin(va)*r*.3;
-      if(v===0)ctx.moveTo(vx,vy);else ctx.lineTo(vx,vy);}
-    ctx.closePath();ctx.fill();
+    ctx.moveTo(x+Math.cos(sa)*r*.4,y+Math.sin(sa)*r*.4);
+    ctx.lineTo(x+Math.cos(sa)*r*1.02,y+Math.sin(sa)*r*1.02);
+    ctx.stroke();
   }
-  ctx.beginPath();ctx.arc(x,y,r*.34,0,TAU);ctx.fill();
+  /* black patches around the edge */
+  ctx.fillStyle="#0a0f1a";
+  for(var k2=0;k2<5;k2++){
+    var a=ball.rot-Math.PI/2+k2*TAU/5;
+    pentagonPath(x+Math.cos(a)*r*.98,y+Math.sin(a)*r*.98,r*.4,a+Math.PI);
+    ctx.fill();
+  }
+  /* big black pentagon in the middle */
+  pentagonPath(x,y,r*.42,ball.rot);
+  ctx.fill();
+  /* gloss highlight */
+  ctx.fillStyle="rgba(255,255,255,.75)";
+  ctx.beginPath();
+  ctx.ellipse(x-r*.42,y-r*.5,r*.24,r*.13,-.7,0,TAU);ctx.fill();
   ctx.restore();
-  ctx.strokeStyle="rgba(15,23,42,.55)";ctx.lineWidth=1.6;
-  ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();
+  /* bold outline so it pops against grass, crowd and characters */
+  ctx.strokeStyle="#0a0f1a";ctx.lineWidth=Math.max(2.6,r*.1);
+  ctx.beginPath();ctx.arc(x,y,r-ctx.lineWidth/2,0,TAU);ctx.stroke();
   if(ball.special){
-    ctx.strokeStyle="rgba(255,228,94,.9)";ctx.lineWidth=2.4;
-    ctx.beginPath();ctx.arc(x,y,r+4+Math.sin(performance.now()*.02)*2,0,TAU);ctx.stroke();
+    ctx.strokeStyle="rgba(255,228,94,.95)";ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(x,y,r+5+Math.sin(performance.now()*.02)*2,0,TAU);ctx.stroke();
   }
 }
 
@@ -2252,9 +2305,9 @@ function guestFrame(dt){
   ball.vx=latest.ball[2];ball.vy=latest.ball[3];
   ball.rot=lerp(a.d.ball[4],b.d.ball[4],t);
   ball.special=latest.ball[5];ball.specialSide=latest.ball[6];
-  if(Math.hypot(ball.vx,ball.vy)>13||ball.special){
+  if(Math.hypot(ball.vx,ball.vy)>8||ball.special){
     trail.push({x:ball.x,y:ball.y,t:0,special:ball.special});
-    if(trail.length>26)trail.shift();
+    if(trail.length>34)trail.shift();
   }
   /* own-player prediction for responsive controls */
   var me=P[1];
