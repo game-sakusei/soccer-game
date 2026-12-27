@@ -315,7 +315,9 @@
     color:#bcd4f2;font-weight:700}
   .inviteBtnRow{display:flex;gap:8px}
   .inviteBtnRow .bigbtn{flex:1;min-width:0;white-space:nowrap}
-  #safariBtn{text-decoration:none}
+  /* Safari button: ALWAYS visible (never conditional on UA detection,
+     which missed some in-app browsers and made the button vanish) */
+  #safariBtn{display:flex;text-decoration:none}
   details{margin:14px 0 2px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.16);border-radius:16px;padding:4px 14px}
   summary{min-height:44px;display:flex;align-items:center;font-weight:900;font-size:15px;cursor:pointer}
   details .help{font-size:13.5px;line-height:1.75;color:#dcebfb;font-weight:600;padding:0 0 12px}
@@ -399,12 +401,11 @@
     #stage.compact #lobby .bigbtn.ghost{min-height:28px}
     #stage.compact #inviteLink{min-height:36px;padding:5px 10px}
     #stage.compact #lobby details{margin:2px 0 0}
-    /* in-app browser: the extra Safari button takes the help/net
-       lines' space so it stays on screen */
-    body.inapp #stage.compact #lobby details,
-    body.inapp #stage.compact #netDiag,
-    body.link-trouble #stage.compact #lobby details,
-    body.link-trouble #stage.compact #netDiag{display:none}
+    /* the always-visible Safari button takes the help/net lines'
+       space in compact landscape so it stays on screen without
+       scrolling, in every browser */
+    #stage.compact #lobby details,
+    #stage.compact #netDiag{display:none}
     #stage.compact #lobby details{grid-area:help;margin:4px 0 0}
     #stage.compact #lobby summary{min-height:27px;font-size:12px}
     #stage.compact #controls{padding-left:calc(var(--safe-left) + 10px);
@@ -468,7 +469,9 @@
   #safariJumpBtn{position:fixed;z-index:9000;
     left:calc(env(safe-area-inset-left,0px) + 12px);
     bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
-    display:flex;align-items:center;gap:6px;min-height:48px;
+    /* always visible: lobby, match, pause, result, every browser */
+    display:flex !important;visibility:visible;opacity:1;
+    align-items:center;gap:6px;min-height:48px;
     padding:10px 16px;border-radius:999px;text-decoration:none;
     border:2px solid rgba(255,255,255,.75);color:#fff;
     background:linear-gradient(180deg,#ffb02e,#e07b00);
@@ -481,7 +484,7 @@
   #safariJumpBtn:active{transform:translateY(4px);
     box-shadow:0 2px 0 rgba(0,0,0,.42),0 8px 18px rgba(0,0,0,.4)}
   body.inmatch #safariJumpBtn{min-height:40px;padding:7px 12px;
-    font-size:13px;opacity:.94}
+    font-size:13px;opacity:1}
 </style>
 </head>
 <body>
@@ -584,7 +587,7 @@
         <button class="bigbtn ghost" id="copyBtn" type="button">📋 コピーする</button>
         <button class="bigbtn ghost" id="newRoomBtn" type="button">🔄 新しいリンク</button>
       </div>
-      <a class="bigbtn gold" id="safariBtn" href="#" style="display:none">🧭 Safariで開く</a>
+      <a class="bigbtn gold" id="safariBtn" href="#">🧭 Safariで開く</a>
       <button class="bigbtn gold" id="readyBtn" type="button" style="display:none">✋ このキャラで準備OK！</button>
       <p id="waitMsg">⏳ あいて待ち。相手が準備OKすると自動で始まるよ。</p>
       <p id="netDiag"></p>
@@ -2775,7 +2778,7 @@ function updateInviteLink(){
   var safari=$("safariBtn");
   if(safari){
     safari.href=safariJumpURL();
-    safari.style.display=(inapp||linkTrouble)?"flex":"none";
+    safari.style.display="flex"; /* always visible, in every browser */
     safari.textContent=safariLabel;
   }
   /* sheet Safari button + fixed bottom-left button: always visible */
