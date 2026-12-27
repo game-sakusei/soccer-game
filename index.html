@@ -2551,7 +2551,7 @@ function updateNetDiag(){
   var t="";
   if(clients.length){
     if(up>0)t="中継サーバー接続OK（"+up+"/"+BROKERS.length+"）"+(foeId?"・あいてと接続中":"");
-    else if(cspBlock)t="この表示環境では中継サーバーへつなげない設定になっています。Safariなど別のブラウザで開いてみてね。\n（詳細: "+cspBlock+"）";
+    else if(cspBlock)t="この表示環境では中継サーバーへつなげない設定になっています。\n（詳細: "+cspBlock+"）";
     else t="中継サーバーに接続中…（0/"+BROKERS.length+"）";
   }
   if(el.textContent!==t)el.textContent=t;
