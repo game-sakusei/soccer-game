@@ -315,7 +315,7 @@
     color:#bcd4f2;font-weight:700}
   .inviteBtnRow{display:flex;gap:8px}
   .inviteBtnRow .bigbtn{flex:1;min-width:0;white-space:nowrap}
-  /* Safari button: ALWAYS visible (never conditional on UA detection,
+  /* Safari button: shown in the lobby in every browser (never conditional on UA detection,
      which missed some in-app browsers and made the button vanish) */
   #safariBtn{display:flex;text-decoration:none}
   details{margin:14px 0 2px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.16);border-radius:16px;padding:4px 14px}
@@ -462,29 +462,39 @@
   @media (min-width:700px){#linkSheet{align-items:center}}
   #linkSheet button,#linkSheet a.bigbtn{position:relative;z-index:2;
     pointer-events:auto;touch-action:manipulation;-webkit-touch-callout:none}
-  /* ---- always-visible Safari jump button (physical bottom-left) ----
-     OUTSIDE the rotated #stage and above it, so it is readable and
-     tappable in portrait in-app browsers where share/copy are greyed
-     out. Always visible, including during a match (shrunk then). */
+  /* ---- Safari jump button (physical bottom-left), LOBBY ONLY ----
+     OUTSIDE the rotated #stage, so it is readable and tappable in
+     portrait in-app browsers where share/copy are greyed out.
+     Small, and only while the lobby is open: once a match starts
+     (and on pause/result, and while the invite sheet is open) it
+     is gone entirely so it never covers the game. */
   #safariJumpBtn{position:fixed;z-index:9000;
-    left:calc(env(safe-area-inset-left,0px) + 12px);
-    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
-    /* always visible: lobby, match, pause, result, every browser */
-    display:flex !important;visibility:visible;opacity:1;
-    align-items:center;gap:6px;min-height:48px;
-    padding:10px 16px;border-radius:999px;text-decoration:none;
-    border:2px solid rgba(255,255,255,.75);color:#fff;
+    left:calc(env(safe-area-inset-left,0px) + 8px);
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
+    display:none;
+    align-items:center;gap:4px;min-height:36px;
+    padding:6px 11px;border-radius:999px;text-decoration:none;
+    border:1.5px solid rgba(255,255,255,.7);color:#fff;
     background:linear-gradient(180deg,#ffb02e,#e07b00);
-    font-size:15px;font-weight:900;white-space:nowrap;
+    font-size:12.5px;font-weight:900;white-space:nowrap;opacity:.94;
     text-shadow:0 1.5px 3px rgba(0,0,0,.5);
-    box-shadow:0 6px 0 rgba(0,0,0,.42),0 14px 28px rgba(0,0,0,.45),
+    box-shadow:0 3px 0 rgba(0,0,0,.42),0 8px 18px rgba(0,0,0,.4),
       inset 0 2px 6px rgba(255,255,255,.45);
     pointer-events:auto;touch-action:manipulation;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  #safariJumpBtn:active{transform:translateY(4px);
-    box-shadow:0 2px 0 rgba(0,0,0,.42),0 8px 18px rgba(0,0,0,.4)}
-  body.inmatch #safariJumpBtn{min-height:40px;padding:7px 12px;
-    font-size:13px;opacity:1}
+  body:has(#lobby.show) #safariJumpBtn{display:flex}
+  body.inmatch #safariJumpBtn,
+  body:has(#linkSheet:not([hidden])) #safariJumpBtn{display:none}
+  #safariJumpBtn:active{transform:translateY(3px);
+    box-shadow:0 1px 0 rgba(0,0,0,.42),0 5px 12px rgba(0,0,0,.4)}
+  /* the in-lobby Safari button is a small secondary button too,
+     not a full-size gold CTA competing with invite/start */
+  #lobby #safariBtn{min-height:38px;font-size:13.5px;margin-top:6px;
+    padding:6px 10px;border-radius:13px;
+    box-shadow:0 3px 0 rgba(0,0,0,.42),0 8px 18px rgba(0,0,0,.35),
+      inset 0 2px 6px rgba(255,255,255,.45)}
+  #stage.compact #lobby #safariBtn{min-height:30px;font-size:12px;
+    margin-top:4px;padding:4px 8px;border-radius:11px}
 </style>
 </head>
 <body>
@@ -2778,10 +2788,10 @@ function updateInviteLink(){
   var safari=$("safariBtn");
   if(safari){
     safari.href=safariJumpURL();
-    safari.style.display="flex"; /* always visible, in every browser */
+    safari.style.display="flex"; /* in the lobby, in every browser */
     safari.textContent=safariLabel;
   }
-  /* sheet Safari button + fixed bottom-left button: always visible */
+  /* sheet Safari button; fixed bottom-left button is lobby-only (CSS) */
   var sheetSafari=$("sheetSafariBtn");
   if(sheetSafari){
     sheetSafari.href=safariJumpURL();
