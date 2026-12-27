@@ -8,9 +8,16 @@
 <title>サッカーゲーム</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#04101e}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#04101e;touch-action:none}
   body{font-family:ui-rounded,"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",system-ui,sans-serif;
-    color:#f4f8ff;touch-action:none;user-select:none;-webkit-user-select:none}
+    color:#f4f8ff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%}
+  /* No browser zoom gestures anywhere in the game: two-thumb play
+     (move + kick at once) reads as a pinch, and double-tap dash reads
+     as double-tap zoom. iOS Safari ignores user-scalable=no, so
+     touch-action:none on every hit target is what actually stops it.
+     Only the lobby panel may still scroll vertically. */
+  #stage,#stage canvas,#stage button{touch-action:none}
+  #stage .panel,#stage .panel *{touch-action:pan-y}
   /* The game only exists in landscape: #stage is always a landscape box.
      On a portrait viewport it is rotated 90deg to fill the screen sideways,
      so there is no orientation prompt and no portrait layout at all. */
@@ -683,6 +690,11 @@ function showBanner(main,sub,ms,color){
   $("bannerMain").textContent=main;$("bannerSub").textContent=sub||"";
   $("bannerMain").style.color=color||"#fff";
   $("banner").classList.add("show");bannerUntil=performance.now()+(ms||1500);
+  /* hard guarantee the scaled-up banner always returns to normal,
+     even if update() is paused or the CSS transition is interrupted */
+  clearTimeout(showBanner._h);
+  showBanner._h=setTimeout(function(){
+    $("banner").classList.remove("show");bannerUntil=0;},(ms||1500)+60);
 }
 /* special cut-in: hit-stop + shooter close-up + huge move name.
    The shooter stands on their own side (you = left, foe = right) and
@@ -722,8 +734,17 @@ function showCutin(charIdx,side){
   fp.celebrate=1;fp.kickT=.16; /* victory arms + kick lean */
   drawCharacter(g,fp,220,434,104,mine?1:-1,performance.now());
   el.classList.remove("show");void el.offsetWidth;el.classList.add("show");
+  /* hard guarantee the cut-in (huge character + scaled move name) is
+     gone and the normal view is back after ~1s, even if the CSS
+     animation is interrupted (tab switch, rotation, low-power mode).
+     Without this the enlarged cut-in could stick on screen. */
+  clearTimeout(showCutin._h);
+  showCutin._h=setTimeout(hideCutin,1000);
 }
-function hideCutin(){$("cutin").classList.remove("show");}
+function hideCutin(){
+  clearTimeout(showCutin._h);
+  $("cutin").classList.remove("show");
+}
 function toast(msg,ms){
   var t=$("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toast._h);toast._h=setTimeout(function(){t.classList.remove("show");},ms||1500);
@@ -1550,6 +1571,12 @@ var stageEl=$("stage");
 var VW=0,VH=0,DPR=1,SCALE=10,ORIGIN_X=0,GROUND_Y=0;
 var bgCanvas=null;
 function layout(){
+  /* If the browser itself is pinch-zoomed, innerWidth/innerHeight
+     shrink to the zoomed viewport. Resizing the stage to that would
+     bake the zoomed-in look into the layout so it never returns to
+     normal. Keep the full-size stage; the frame loop re-runs layout
+     once the zoom is back to 1. */
+  if(window.visualViewport&&window.visualViewport.scale>1.01&&VW>0)return;
   DPR=Math.min(window.devicePixelRatio||1,2);
   /* Always landscape: on a portrait viewport the stage keeps landscape
      dimensions (long side = width) and is rotated 90deg to fill the
@@ -3154,12 +3181,44 @@ $("rematchBtn").addEventListener("click",function(){
 });
 window.addEventListener("pagehide",function(){send({t:"bye"});});
 window.addEventListener("resize",layout);
+window.addEventListener("orientationchange",function(){
+  /* some webviews report the old size at orientationchange time */
+  setTimeout(layout,60);setTimeout(layout,350);
+});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",layout);
+
+/* ---- block browser zoom gestures (pinch / double-tap) ----
+   Two-thumb play looks exactly like a pinch to the browser, and the
+   double-tap dash looks like double-tap zoom; once zoomed on the
+   rotated fixed stage there was no easy way back. touch-action:none
+   (CSS) covers most browsers; these cover iOS Safari, which ignores
+   user-scalable=no. */
+["gesturestart","gesturechange","gestureend"].forEach(function(type){
+  document.addEventListener(type,function(e){e.preventDefault();},{passive:false});
+});
+document.addEventListener("touchmove",function(e){
+  if(e.touches.length>1||document.body.classList.contains("inmatch"))
+    e.preventDefault();
+},{passive:false});
+document.addEventListener("dblclick",function(e){e.preventDefault();});
 
 /* ---------------- main loop (fixed-step sim, 60fps render) ---------------- */
 var lastFrame=performance.now(),accumulator=0;
-var STEP=1/120;
+var STEP=1/120,layoutCheckT=0;
 function frame(now){
   requestAnimationFrame(frame);
+  /* self-heal: if the window size changed without a resize event
+     reaching us (rotation in a webview, browser toolbar, returning
+     from a pinch zoom), restore the stage to the true full size so
+     the view can never stay stuck zoomed/cropped */
+  if(++layoutCheckT>=45){
+    layoutCheckT=0;
+    if(!(window.visualViewport&&window.visualViewport.scale>1.01)){
+      var ew=Math.max(window.innerWidth,window.innerHeight);
+      var eh=Math.min(window.innerWidth,window.innerHeight);
+      if(Math.abs(ew-VW)>2||Math.abs(eh-VH)>2)layout();
+    }
+  }
   var realDt=Math.min(.05,(now-lastFrame)/1000);
   lastFrame=now;
   var timeScale=1;
