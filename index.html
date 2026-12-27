@@ -75,18 +75,95 @@
   #bannerMain{font-size:min(calc(var(--sw)*0.19),112px);font-weight:900;letter-spacing:.02em;line-height:1.05;color:#fff;
     text-shadow:0 5px 0 rgba(0,0,0,.35),0 12px 38px rgba(0,0,0,.7),0 0 50px rgba(255,228,94,.6)}
   #bannerSub{font-size:min(calc(var(--sw)*0.054),24px);font-weight:900;color:#ffe45e;text-shadow:0 2px 12px rgba(0,0,0,.85);margin-top:2px}
-  #cutin{position:absolute;left:-6%;right:-6%;top:34%;z-index:27;pointer-events:none;text-align:center;
-    padding:12px 0;transform:translateX(-110%) skewX(-12deg);opacity:0;
-    background:linear-gradient(90deg,transparent,rgba(10,20,60,.88) 18%,rgba(90,20,140,.88) 82%,transparent);
-    border-top:3px solid #ffe45e;border-bottom:3px solid #ffe45e}
-  #cutin.show{animation:cutinAnim 1.15s cubic-bezier(.2,.9,.3,1) forwards}
-  @keyframes cutinAnim{0%{transform:translateX(-110%) skewX(-12deg);opacity:0}
-    18%{transform:translateX(0) skewX(-12deg);opacity:1}
-    78%{transform:translateX(0) skewX(-12deg);opacity:1}
-    100%{transform:translateX(110%) skewX(-12deg);opacity:0}}
-  #cutinName{font-size:min(calc(var(--sw)*0.09),46px);font-weight:900;color:#fff;letter-spacing:.04em;
-    text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 34px rgba(255,228,94,.85)}
-  #cutinSub{font-size:min(calc(var(--sw)*0.044),19px);font-weight:900;color:#ffe45e}
+  /* ---- special-move cut-in: the game hit-stops, the shooter looms
+         large on their side and the move name slams in huge. ~0.92s
+         total: flash in, hold while time is stopped, sweep out as the
+         ball launches. ---- */
+  #cutin{position:absolute;inset:0;z-index:27;pointer-events:none;overflow:hidden;
+    opacity:0;visibility:hidden;--cutin-rgb:168,85,247;--cutin-accent:#d8b4fe}
+  #cutin.show{animation:cutinRoot .92s linear forwards}
+  @keyframes cutinRoot{0%{opacity:1;visibility:visible}
+    82%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+  #cutinBackdrop{position:absolute;inset:0;
+    background:linear-gradient(100deg,rgba(2,6,23,.82),rgba(var(--cutin-rgb),.5) 55%,rgba(2,6,23,.78))}
+  #cutin.show #cutinBackdrop{animation:cutinBackdrop .92s ease-out forwards}
+  @keyframes cutinBackdrop{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+  /* letterbox bars */
+  #cutin::before,#cutin::after{content:"";position:absolute;left:0;right:0;height:7.5%;
+    background:#02040c;z-index:5}
+  #cutin::before{top:0;transform:translateY(-101%)}
+  #cutin::after{bottom:0;transform:translateY(101%)}
+  #cutin.show::before{animation:cutinBarTop .92s cubic-bezier(.2,.9,.3,1) forwards}
+  #cutin.show::after{animation:cutinBarBot .92s cubic-bezier(.2,.9,.3,1) forwards}
+  @keyframes cutinBarTop{0%{transform:translateY(-101%)}14%,80%{transform:translateY(0)}
+    100%{transform:translateY(-101%)}}
+  @keyframes cutinBarBot{0%{transform:translateY(101%)}14%,80%{transform:translateY(0)}
+    100%{transform:translateY(101%)}}
+  #cutinFlash{position:absolute;inset:0;background:#fff8d6;opacity:0;z-index:6}
+  #cutin.show #cutinFlash{animation:cutinFlash .92s ease-out forwards}
+  @keyframes cutinFlash{0%{opacity:.9}16%{opacity:0}100%{opacity:0}}
+  #cutinLines{position:absolute;inset:-12% -6%;opacity:0;
+    background:repeating-linear-gradient(105deg,transparent 0 44px,
+      rgba(255,255,255,.17) 44px 47px,transparent 47px 92px)}
+  #cutin.show #cutinLines{animation:cutinLines .92s linear forwards}
+  @keyframes cutinLines{0%{opacity:0;transform:translateX(-70px)}
+    16%{opacity:1}80%{opacity:.85}100%{opacity:0;transform:translateX(90px)}}
+  /* rotating rays behind the character */
+  #cutinRays{position:absolute;top:50%;width:calc(var(--sh)*1.05);height:calc(var(--sh)*1.05);
+    border-radius:50%;opacity:0;
+    background:repeating-conic-gradient(from 0deg,
+      rgba(var(--cutin-rgb),.55) 0deg 9deg,transparent 9deg 22deg);
+    -webkit-mask-image:radial-gradient(circle,#000 0 58%,transparent 72%);
+    mask-image:radial-gradient(circle,#000 0 58%,transparent 72%)}
+  #cutin.from-left #cutinRays{left:17%}
+  #cutin.from-right #cutinRays{left:83%}
+  #cutin.show #cutinRays{animation:cutinRays .92s ease-out forwards}
+  @keyframes cutinRays{0%{opacity:0;transform:translate(-50%,-50%) rotate(-24deg) scale(.65)}
+    18%{opacity:1;transform:translate(-50%,-50%) rotate(4deg) scale(1.02)}
+    80%{opacity:.95;transform:translate(-50%,-50%) rotate(20deg) scale(1.06)}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(30deg) scale(1.12)}}
+  /* the shooter, big */
+  #cutinCharWrap{position:absolute;bottom:2%;height:94%;aspect-ratio:1;opacity:0;z-index:3}
+  #cutin.from-left #cutinCharWrap{left:-2%}
+  #cutin.from-right #cutinCharWrap{right:-2%}
+  #cutinCanvas{width:100%;height:100%;display:block;
+    filter:drop-shadow(0 16px 26px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(var(--cutin-rgb),.8))}
+  #cutin.show.from-left #cutinCharWrap{animation:cutinCharL .92s cubic-bezier(.16,1.25,.3,1) forwards}
+  #cutin.show.from-right #cutinCharWrap{animation:cutinCharR .92s cubic-bezier(.16,1.25,.3,1) forwards}
+  @keyframes cutinCharL{0%{opacity:0;transform:translateX(-46%) scale(1.14)}
+    16%{opacity:1;transform:translateX(0) scale(1)}
+    80%{opacity:1;transform:translateX(1.5%) scale(1.015)}
+    100%{opacity:0;transform:translateX(9%) scale(1.03)}}
+  @keyframes cutinCharR{0%{opacity:0;transform:translateX(46%) scale(1.14)}
+    16%{opacity:1;transform:translateX(0) scale(1)}
+    80%{opacity:1;transform:translateX(-1.5%) scale(1.015)}
+    100%{opacity:0;transform:translateX(-9%) scale(1.03)}}
+  /* the move name, huge (font-size set in JS from the name length) */
+  #cutinText{position:absolute;top:50%;width:76%;z-index:4;text-align:center;opacity:0}
+  #cutin.from-left #cutinText{left:23%}
+  #cutin.from-right #cutinText{right:23%}
+  #cutin.show.from-left #cutinText{animation:cutinTextL .92s cubic-bezier(.16,1.3,.3,1) forwards}
+  #cutin.show.from-right #cutinText{animation:cutinTextR .92s cubic-bezier(.16,1.3,.3,1) forwards}
+  @keyframes cutinTextL{0%{opacity:0;transform:translateY(-50%) translateX(56px) scale(2.1) rotate(-5deg)}
+    15%{opacity:1;transform:translateY(-50%) translateX(0) scale(.95) rotate(-3deg)}
+    24%{transform:translateY(-50%) translateX(0) scale(1.04) rotate(-3deg)}
+    32%,80%{opacity:1;transform:translateY(-50%) translateX(0) scale(1) rotate(-3deg)}
+    100%{opacity:0;transform:translateY(-50%) translateX(76px) scale(1.05) rotate(-3deg)}}
+  @keyframes cutinTextR{0%{opacity:0;transform:translateY(-50%) translateX(-56px) scale(2.1) rotate(3deg)}
+    15%{opacity:1;transform:translateY(-50%) translateX(0) scale(.95) rotate(2deg)}
+    24%{transform:translateY(-50%) translateX(0) scale(1.04) rotate(2deg)}
+    32%,80%{opacity:1;transform:translateY(-50%) translateX(0) scale(1) rotate(2deg)}
+    100%{opacity:0;transform:translateY(-50%) translateX(-76px) scale(1.05) rotate(2deg)}}
+  #cutinSub{display:inline-block;font-size:clamp(13px,calc(var(--sw)*0.03),22px);font-weight:900;
+    color:#14100a;background:linear-gradient(180deg,#ffe45e,var(--cutin-accent));
+    border:2.5px solid #fff;border-radius:999px;padding:3px 18px;margin-bottom:8px;
+    box-shadow:0 6px 20px rgba(0,0,0,.55);white-space:nowrap}
+  #cutinName{font-weight:900;color:#fff;letter-spacing:.015em;line-height:1.12;white-space:nowrap;
+    text-shadow:0 4px 0 rgba(var(--cutin-rgb),.95),0 9px 0 rgba(0,0,0,.45),
+      0 16px 42px rgba(0,0,0,.8),0 0 46px rgba(var(--cutin-rgb),.95)}
+  @media (prefers-reduced-motion:reduce){
+    #cutin.show #cutinRays,#cutin.show #cutinLines{animation:none;opacity:.6}
+  }
   #toast{position:absolute;left:50%;bottom:calc(max(var(--safe-bottom),var(--stage-bottom-pad)) + 104px);
     transform:translateX(-50%) translateY(8px);z-index:26;background:rgba(4,18,34,.9);
     border:1.5px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;
@@ -308,7 +385,14 @@
 </div>
 
 <div id="banner"><div id="bannerMain"></div><div id="bannerSub"></div></div>
-<div id="cutin"><div id="cutinName"></div><div id="cutinSub"></div></div>
+<div id="cutin" aria-hidden="true">
+  <div id="cutinBackdrop"></div>
+  <div id="cutinLines"></div>
+  <div id="cutinRays"></div>
+  <div id="cutinCharWrap"><canvas id="cutinCanvas" width="440" height="440"></canvas></div>
+  <div id="cutinText"><div id="cutinSub"></div><div id="cutinName"></div></div>
+  <div id="cutinFlash"></div>
+</div>
 <div id="toast"></div>
 <div id="vsCard" aria-hidden="true">
   <div class="vsSide vsL">
@@ -375,7 +459,7 @@
         <b>◀◀ / ▶▶ ダブルタップ</b>でダッシュ。速く動けて、相手にぶつかると体当たりで吹っ飛ばせる。<br>
         <b>相手を直接キック</b>：ボールより相手が近い（またはボールが遠い）ときにキックすると、ボールじゃなく相手を蹴れるよ。頭の上と画面上の<b>❤HPバー</b>が減っていって、<b>3〜4発で気絶</b>（約1.4秒。必殺技の気絶より短いよ）。しばらく蹴られなければHPは少しずつ回復、気絶から起きると全回復。蹴られた側は必殺ゲージが少し溜まるので、やり返しも狙える。キックボタンが光って「相手を蹴る！」になったら当たる距離だよ。<br>
         <b>キックオフ</b>は真ん中からじゃなく、ゴールごとに<b>交互</b>に、それぞれのキャラの前にボールが置かれるよ。番のキャラが最初に蹴れる（相手はその間センターラインを越えられない）。<br>
-        <b>必殺技</b>はゲージが満タンで、ボールに近いときに発動。ゴール枠を狙う強シュートで、<b>必殺ボールに当たった相手は吹き飛ばされて数秒気絶し、その間まったく動けない</b>よ（直接キックの気絶より長くて強い）。頭や体で止めるのは危険！守る側は<b>キックで蹴り返す</b>か、避けてゴールを守る位置取りが大事。気絶した側は必殺ゲージが少し溜まって反撃のチャンスも来るよ。<br>
+        <b>必殺技</b>はゲージが満タンで、ボールに近いときに発動。発動した瞬間は<b>一瞬時間が止まって、キャラのアップと技名が大きく出る</b>よ（そのあとボールが飛ぶ）。ゴール枠を狙う強シュートで、<b>必殺ボールに当たった相手は吹き飛ばされて数秒気絶し、その間まったく動けない</b>よ（直接キックの気絶より長くて強い）。頭や体で止めるのは危険！守る側は<b>キックで蹴り返す</b>か、避けてゴールを守る位置取りが大事。気絶した側は必殺ゲージが少し溜まって反撃のチャンスも来るよ。<br>
         キーボード: <span class="kbd">A</span><span class="kbd">D</span> / <span class="kbd">←</span><span class="kbd">→</span> 移動、<span class="kbd">W</span> / <span class="kbd">Space</span> ジャンプ、<span class="kbd">J</span> キック、<span class="kbd">K</span> ダッシュ、<span class="kbd">L</span> 必殺技、<span class="kbd">P</span> 一時停止
       </div>
     </details>
@@ -531,6 +615,7 @@ function startMatch(newMode,chars){
   mode=newMode;matchId++;
   P=[makePlayer(0,chars[0]),makePlayer(1,chars[1])];
   score=[0,0];timeLeft=MATCH_TIME;paused=false;endGrace=0;
+  slowmo=1;slowmoT=0;hideCutin();
   resetKickoff(0); /* first kickoff: left character, then it alternates */
   phase="countdown";phaseT=2.3; /* VS card, then straight to GO */
   document.body.classList.add("inmatch");
@@ -598,10 +683,46 @@ function showBanner(main,sub,ms,color){
   $("bannerMain").style.color=color||"#fff";
   $("banner").classList.add("show");bannerUntil=performance.now()+(ms||1500);
 }
-function showCutin(name,sub){
-  var c=$("cutin");$("cutinName").textContent=name;$("cutinSub").textContent=sub||"";
-  c.classList.remove("show");void c.offsetWidth;c.classList.add("show");
+/* special cut-in: hit-stop + shooter close-up + huge move name.
+   The shooter stands on their own side (you = left, foe = right) and
+   faces across the screen, so it is obvious whose move it is. */
+var CUTIN_THEMES={
+  shrink:{rgb:"236,72,153",accent:"#f9a8d4"},
+  onara:{rgb:"101,163,13",accent:"#bef264"},
+  beam:{rgb:"234,179,8",accent:"#fde047"},
+  curve:{rgb:"148,163,184",accent:"#e2e8f0"},
+  sakura:{rgb:"244,114,182",accent:"#fbcfe8"},
+  drill:{rgb:"37,99,235",accent:"#93c5fd"}
+};
+function showCutin(charIdx,side){
+  var c=CHARS[charIdx];if(!c)return;
+  var mine=(side===mySide);
+  var theme=CUTIN_THEMES[c.special]||{rgb:"168,85,247",accent:"#d8b4fe"};
+  var el=$("cutin");
+  el.style.setProperty("--cutin-rgb",theme.rgb);
+  el.style.setProperty("--cutin-accent",theme.accent);
+  el.classList.toggle("from-left",mine);
+  el.classList.toggle("from-right",!mine);
+  $("cutinSub").textContent="⚡ "+(mine?"あなた":"あいて")+"（"+c.name+"）の必殺技！";
+  var nameEl=$("cutinName");
+  nameEl.textContent=c.specialName;
+  /* as large as fits on one line: short names go enormous, the longest
+     (めがねビームシュート) still fills most of the screen width */
+  var fs=Math.min(98,(VW||800)*0.74/Math.max(c.specialName.length,5));
+  nameEl.style.fontSize=Math.round(fs)+"px";
+  /* shooter close-up, arms up, facing across the screen */
+  var cvs=$("cutinCanvas"),g=cvs.getContext("2d");
+  g.clearRect(0,0,cvs.width,cvs.height);
+  var glow=g.createRadialGradient(220,200,16,220,220,214);
+  glow.addColorStop(0,"rgba(255,255,255,.42)");
+  glow.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle=glow;g.beginPath();g.arc(220,220,214,0,TAU);g.fill();
+  var fp=fakePlayer(charIdx,true);
+  fp.celebrate=1;fp.kickT=.16; /* victory arms + kick lean */
+  drawCharacter(g,fp,220,434,104,mine?1:-1,performance.now());
+  el.classList.remove("show");void el.offsetWidth;el.classList.add("show");
 }
+function hideCutin(){$("cutin").classList.remove("show");}
 function toast(msg,ms){
   var t=$("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toast._h);toast._h=setTimeout(function(){t.classList.remove("show");},ms||1500);
@@ -812,14 +933,19 @@ function trySpecial(p){
     case "drill": /* jun: spinning shot, worst stagger when blocked */
       ball.vx=dir*26.5;ball.vy=aimVy(26.5,2.2,GRAV,11.5)+4.5;ball.spin=dir*4;break;
   }
-  slowmo=.22;slowmoT=.34;
+  /* hit-stop: time almost freezes for ~0.48s while the cut-in slams in,
+     then the ball launches as the name sweeps out. Long enough to read
+     the move and brace, short enough not to stall the match. Held move
+     input still applies the moment play resumes. */
+  slowmo=.06;slowmoT=.48;
+  shake=Math.max(shake,.26);
   spawnRing(ball.x,ball.y,"#ffe45e");
   spawnBurst(ball.x,ball.y,26,["#ffe45e","#ffffff","#d8b4fe"],8);
   if(mode!=="demo"){
-    showCutin("⚡ "+c.specialName, c.name+"の必殺技！");
+    showCutin(p.char,p.side);
   }
   pushEvent("special",c.specialName,c.name+"の必殺技！",p.side);
-  if(p.side===mySide&&mode!=="demo")vibrate([30,40,60]);
+  if(mode!=="demo")vibrate(p.side===mySide?[30,40,60]:[20,30,40]);
 }
 function applySpecialBall(dt){
   if(!ball.special)return;
@@ -1118,7 +1244,7 @@ function updateBall(dt){
 function onGoal(side){
   if(phase!=="play")return;
   score[side]++;lastScorer=side;
-  phase="goal";phaseT=1.5;crowdExcite=1; /* short celebration, fast restart */
+  phase="goal";phaseT=1.5;crowdExcite=1;hideCutin(); /* GOAL banner takes over */
   netRipple[side===0?1:0]=1;
   shake=Math.max(shake,.5);slowmo=.3;slowmoT=.4;
   P[side].celebrate=1.4;
@@ -1134,7 +1260,7 @@ function onGoal(side){
   if(mine)vibrate([40,60,90]);
 }
 function fulltime(){
-  phase="fulltime";hideVsCard();
+  phase="fulltime";hideVsCard();hideCutin();
   if(mode==="demo"){startDemo();return;}
   var title,sub;
   if(score[0]===score[1]){title="引き分け！";sub="互角の戦いだったね。";}
@@ -2657,13 +2783,19 @@ function handleGuestEvent(ev){
   lastEventSeq=ev.seq;
   if(ev.type==="goal"){
     var mine=ev.side===mySide;
+    hideCutin();
     showBanner("GOAL!!",mine?"あなたのゴール！⚽":"あいてのゴール…",1200,
       ev.side===0?"#7db4ff":"#ff9a8a");
     spawnConfetti(ev.side);crowdExcite=1;shake=Math.max(shake,.5);
     netRipple[ev.side===0?1:0]=1;
     if(mine)vibrate([40,60,90]);
   }else if(ev.type==="special"){
-    showCutin("⚡ "+ev.main,ev.sub);
+    /* same cut-in + hit-stop on the guest screen: the host sim is frozen,
+       so snapshots hold still, and local prediction freezes too */
+    slowmo=.06;slowmoT=.48;
+    shake=Math.max(shake,.26);
+    if(P[ev.side])showCutin(P[ev.side].char,ev.side);
+    vibrate(ev.side===mySide?[30,40,60]:[20,30,40]);
   }else if(ev.type==="hit"){
     var victim=P[ev.side];
     if(victim)spawnFloater(victim.x,victim.y+3.1,"💥 -"+ev.main,"#fda4af");
@@ -2738,20 +2870,23 @@ function guestFrame(dt){
   var stunnedMe=me.stunT>0;
   if(stunnedMe){pred.x=me.x;pred.y=me.y;pred.vx=me.vx;pred.vy=me.vy;pred.onGround=me.onGround;}
   var maxSp=stunnedMe?0:me.prm.speed*(localInput.dash?1.42:1)*(me.stumbleT>0?.25:1);
+  /* during a special cut-in hit-stop the guest's own prediction freezes
+     with everything else, so nobody gains ground while time is stopped */
+  var pdt=(slowmoT>0?dt*.06:dt);
   if((phase==="play"||phase==="countdown")&&!latest.paused&&!stunnedMe){
     var targetVx=worldMove*maxSp;
     var accel=me.onGround?52:30;
-    pred.vx+=clamp(targetVx-pred.vx,-accel*dt,accel*dt);
-    pred.vy-=GRAV*dt;
-    pred.x+=pred.vx*dt;pred.y+=pred.vy*dt;
+    pred.vx+=clamp(targetVx-pred.vx,-accel*pdt,accel*pdt);
+    pred.vy-=GRAV*pdt;
+    pred.x+=pred.vx*pdt;pred.y+=pred.vy*pdt;
     if(pred.y<=0){pred.y=0;pred.vy=0;pred.onGround=true;}else pred.onGround=false;
     pred.x=clamp(pred.x,-WALL+1.1,WALL-1.1);
     /* same kickoff confinement as the host (guest is side 1) */
     if(phase==="countdown"||(kickoffLock>0&&kickoffSide!==1))
       pred.x=Math.max(pred.x,1);
-    if(Math.abs(pred.vx)>.4&&pred.onGround)me.runPhase+=Math.abs(pred.vx)*dt*1.55;
+    if(Math.abs(pred.vx)>.4&&pred.onGround)me.runPhase+=Math.abs(pred.vx)*pdt*1.55;
   }
-  var blend=1-Math.exp(-9*dt);
+  var blend=1-Math.exp(-9*pdt);
   pred.x=lerp(pred.x,me.x,blend*.55);
   pred.y=lerp(pred.y,me.y,blend*.7);
   if(Math.hypot(pred.x-me.x,pred.y-me.y)>3.2){pred.x=me.x;pred.y=me.y;pred.vx=me.vx;pred.vy=me.vy;}
