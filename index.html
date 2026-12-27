@@ -559,6 +559,7 @@ var CEIL=13.5;
 var BALL_R=.82;            /* big, easy-to-see ball */
 var GRAV=23;
 var MATCH_TIME=90;
+var SHRINK_DURATION=5;    /* ちびっこシュート: 相手が小さくなる持続時間（秒） */
 
 /* ---------------- state ---------------- */
 var mode="demo";          /* demo | bot | host | guest */
@@ -906,10 +907,10 @@ function trySpecial(p){
   switch(c.special){
     case "shrink": /* wakako: on-target shot + foe shrinks for 5s */
       ball.vx=dir*23.5;ball.vy=aimVy(23.5,2.7,GRAV,11.5);ball.spin=-dir*6;
-      foe.shrinkT=5;foe.squash=.5;
+      foe.shrinkT=SHRINK_DURATION;foe.squash=.5;
       spawnBurst(foe.x,foe.y+1.8,22,["#f9a8d4","#ffffff","#fde68a"],6);
       spawnRing(foe.x,foe.y+1.6,"#f9a8d4");
-      if(mode!=="demo")toast(foe.side===mySide?"小さくされた！":"相手が小さくなった！");
+      if(mode!=="demo")toast(foe.side===mySide?"5秒間 小さくされた！":"相手が5秒間 小さくなった！");
       break;
     case "onara": /* yusuke: accelerating power shot + he launches himself */
       ball.vx=dir*26.5;ball.vy=aimVy(26.5,1.7,GRAV,11);ball.spin=-dir*4;
