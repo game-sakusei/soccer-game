@@ -474,7 +474,7 @@
 <div class="overlay show" id="lobby">
   <div class="panel">
     <h1><span class="ball">⚽</span> ヘッドサッカー！</h1>
-    <p class="sub">家族6キャラ、大きい頭で1対1、90秒マッチ。左があなたのゴール、右のゴールに決めよう！効果音あり（試合中の🔊で消せる）。</p>
+    <p class="sub">家族6キャラ、大きい頭で1対1。通常90秒、勝ち抜き戦は1試合45秒。左があなたのゴール、右のゴールに決めよう！効果音あり（試合中の🔊で消せる）。</p>
 
     <div class="rowLabel">キャラを選んでね（能力と必殺技が違うよ）</div>
     <div id="charGrid"></div>
@@ -488,7 +488,7 @@
         <button type="button" data-diff="2">つよい</button>
       </div>
       <button class="bigbtn green" id="botBtn" type="button">🤖 BOTと対戦スタート</button>
-      <button class="bigbtn purple" id="tourneyBtn" type="button">👑 勝ち抜き戦（全6戦）</button>
+      <button class="bigbtn purple" id="tourneyBtn" type="button">👑 勝ち抜き戦（全6戦・1試合45秒）</button>
     </div>
 
     <div id="inviteBox">
@@ -513,7 +513,7 @@
         <b>キックオフ</b>は真ん中からじゃなく、ゴールごとに<b>交互</b>に、それぞれのキャラの前にボールが置かれるよ。番のキャラが最初に蹴れる（相手はその間センターラインを越えられない）。<br>
         <b>押し込み</b>：相手がゴール前で体を張ってボールを塞ぎ続けても、後ろから押し続けると相手がずれてボールが入るよ。守る側は「押し込まれてる！」と出たら、キックで蹴り返すかダッシュ体当たりで押し返そう。<br>
         <b>必殺技</b>はゲージが満タンで、ボールに近いときに発動。発動した瞬間は<b>一瞬時間が止まって、キャラのアップと技名が大きく出る</b>よ（そのあとボールが飛ぶ）。ゴール枠を狙う強シュートで、<b>必殺ボールに当たった相手は吹き飛ばされて数秒気絶し、その間まったく動けない</b>よ（直接キックの気絶より長くて強い）。頭や体で止めるのは危険！守る側は<b>キックで蹴り返す</b>か、避けてゴールを守る位置取りが大事。気絶した側は必殺ゲージが少し溜まって反撃のチャンスも来るよ。<br>
-        <b>BOT勝ち抜き戦</b>：選んだキャラで他の5キャラを順に倒し、最後は自分と同じキャラの<b>強化版チャンピオン</b>と決勝、全6戦だよ。進むほどBOTが少しずつ強くなる。勝てば次へ、負け・引き分けなら同じ相手に再挑戦か最初から。進行はこの端末に保存されるので、ロビーに戻っても続きから再開できるよ。全勝すると優勝画面と称号がもらえる！<br>
+        <b>BOT勝ち抜き戦</b>：<b>1試合45秒</b>（通常BOT戦・招待対戦は90秒）。選んだキャラで他の5キャラを順に倒し、最後は自分と同じキャラの<b>強化版チャンピオン</b>と決勝、全6戦だよ。進むほどBOTが少しずつ強くなる。勝てば次へ、負け・引き分けなら同じ相手に再挑戦か最初から（引き分けは敗北に数えないよ）。進行はこの端末に保存されるので、ロビーに戻っても続きから再開できるよ。全勝すると優勝画面と称号がもらえる！<br>
         キーボード: <span class="kbd">A</span><span class="kbd">D</span> / <span class="kbd">←</span><span class="kbd">→</span> 移動、<span class="kbd">W</span> / <span class="kbd">Space</span> ジャンプ、<span class="kbd">J</span> キック、<span class="kbd">K</span> ダッシュ、<span class="kbd">L</span> 必殺技、<span class="kbd">P</span> 一時停止
       </div>
     </details>
@@ -630,7 +630,8 @@ var GOAL_H=4.7, GOAL_D=2.1;
 var CEIL=13.5;
 var BALL_R=.82;            /* big, easy-to-see ball */
 var GRAV=23;
-var MATCH_TIME=90;
+var MATCH_TIME=90;           /* 通常BOT戦・招待リンク対戦 */
+var TOURNEY_MATCH_TIME=45;   /* BOT勝ち抜き戦だけ短く */
 var SHRINK_DURATION=5;    /* ちびっこシュート: 相手が小さくなる持続時間（秒） */
 
 /* ---------------- state ---------------- */
@@ -713,7 +714,8 @@ function startMatch(newMode,chars){
     champ.prm.kick*=1.05;champ.prm.headR*=1.04;
     champ.gauge=40;champ.gaugeMul=1.25;
   }
-  score=[0,0];timeLeft=MATCH_TIME;paused=false;endGrace=0;
+  score=[0,0];timeLeft=(mode==="bot"&&tourneyActive)?TOURNEY_MATCH_TIME:MATCH_TIME;
+  paused=false;endGrace=0;
   slowmo=1;slowmoT=0;hideCutin();
   resetKickoff(0); /* first kickoff: left character, then it alternates */
   phase="countdown";phaseT=2.3; /* VS card, then straight to GO */
@@ -737,7 +739,7 @@ function showVsCard(chars){
     (isTourney?"BOT・"+(tourneyStageAtStart+1)+"戦目":(mode==="bot"?"BOT":"あいて"));
   $("vsSub").textContent=isTourney
     ?("👑 勝ち抜き戦 "+(tourneyStageAtStart+1)+"/6戦目"+(isChampion?"・決勝":"")+
-      "｜90秒マッチ　最初はあなたの前にボール！")
+      "｜45秒マッチ　最初はあなたの前にボール！")
     :(mySide===0
     ?"90秒マッチ　最初はあなたの前にボール！ゴールごとに交代でキックオフ"
     :"90秒マッチ　最初はあいての前にボール。次はあなたの番（交互キックオフ）");
@@ -847,9 +849,9 @@ function renderTourneyLobby(){
   var btn=$("tourneyBtn"),box=$("tourneyProgress"),reset=$("tourneyResetBtn");
   if(!btn||!box||!reset)return;
   if(tourney&&!tourney.cleared){
-    btn.textContent="▶ 勝ち抜き続き（"+(tourney.stage+1)+"戦目）";
+    btn.textContent="▶ 勝ち抜き続き（"+(tourney.stage+1)+"戦目・45秒）";
     box.innerHTML="👑 勝ち抜き：<b>"+CHARS[tourney.char].name+"</b> "+
-      (tourney.stage+1)+"戦目/6・"+tourney.wins+"人撃破"+
+      (tourney.stage+1)+"戦目/6・1試合45秒・"+tourney.wins+"人撃破"+
       (tourney.losses?"・"+tourney.losses+"敗":"")+
       tourneyChipsHTML();
     reset.style.display="flex";
@@ -860,9 +862,9 @@ function renderTourneyLobby(){
       "</b> 全6戦制覇・称号「"+tourneyTitle()+"」"+tourneyChipsHTML();
     reset.style.display="none";
   }else{
-    btn.textContent="👑 勝ち抜き戦（全6戦）";
-    box.innerHTML="👑 勝ち抜き戦：5人を倒し、最後は同キャラ強化版"+
-      "チャンピオンと決勝。進むほどBOTが強くなるよ。"+
+    btn.textContent="👑 勝ち抜き戦（全6戦・1試合45秒）";
+    box.innerHTML="👑 勝ち抜き戦（1試合45秒）：5人を倒し、最後は同キャラ強化版"+
+      "チャンピオンと決勝。進むほどBOTが強くなるよ。引き分けは同じ相手に再挑戦。"+
       tourneyChipsHTML();
     reset.style.display="none";
   }
@@ -1856,7 +1858,7 @@ function fulltime(){
         else tourney.stage=finished+1;
       }else{
         tourneyLastOutcome=(score[0]===score[1]?"draw":"lose");
-        tourney.losses++;
+        if(tourneyLastOutcome==="lose")tourney.losses++; /* 45秒の引き分けは敗北に数えない */
         tourney.stage=finished; /* 同じ相手に再挑戦 */
       }
       tourney.updatedAt=Date.now();
@@ -1879,7 +1881,7 @@ function fulltime(){
         "（"+(tourney.stage+1)+"戦目）へ";
     }else if(tourneyLastOutcome==="draw"){
       title="引き分け！";
-      sub=oppName+"とは引き分け。勝ち抜きは勝たないと進めないよ。"+
+      sub=oppName+"とは45秒で引き分け。勝ち抜きは勝たないと進めないよ（敗北には数えない）。"+
         "同じ相手に再挑戦するか、最初からやり直そう。";
       $("rematchBtn").textContent="🔁 同じ相手（"+oppName+"）に再挑戦";
       $("tourneyAltBtn").style.display="flex";
@@ -1893,7 +1895,7 @@ function fulltime(){
     $("resultProgress").style.display="block";
     $("resultProgress").innerHTML=
       (tourney.cleared?"🏆 全6戦制覇！称号「"+tourneyTitle()+"」":
-        "👑 勝ち抜き戦 "+(tourney.stage+1)+"戦目/6・"+tourney.wins+"人撃破")+
+        "👑 勝ち抜き戦 "+(tourney.stage+1)+"戦目/6・1試合45秒・"+tourney.wins+"人撃破")+
       tourneyChipsHTML();
   }else if(score[0]===score[1]){title="引き分け！";sub="互角の戦いだったね。";}
   else if(score[mySide]>score[1-mySide]){title="🏆 勝利！";sub="ナイスゲーム！必殺技も決まったね。";}
