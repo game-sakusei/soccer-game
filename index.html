@@ -53,11 +53,11 @@
     font-variant-numeric:tabular-nums;color:#ffe45e;background:rgba(0,0,0,.3)}
   #clock.low{color:#ff7a6b;animation:blink 1s steps(2) infinite}
   @keyframes blink{50%{opacity:.45}}
-  #pauseBtn,#muteBtn{pointer-events:auto;width:40px;height:40px;flex:none;border-radius:13px;
+  #pauseBtn,#muteBtn{pointer-events:auto;width:44px;height:44px;flex:none;border-radius:13px;
     border:1.5px solid rgba(255,255,255,.35);background:rgba(4,18,34,.55);color:#fff;font-size:16px;font-weight:900;
     box-shadow:0 6px 18px rgba(0,0,0,.4)}
   #pauseBtn:active,#muteBtn:active{transform:translateY(2px)}
-  #hudSpacer{width:40px;flex:none}
+  #hudSpacer{width:44px;flex:none}
   #gauges{display:flex;gap:10px;width:min(520px,calc(var(--sw)*0.92))}
   .gauge{flex:1;height:13px;border-radius:99px;background:rgba(0,0,0,.5);
     border:1.5px solid rgba(255,255,255,.4);overflow:hidden;position:relative}
@@ -242,6 +242,8 @@
   .panel::-webkit-scrollbar{display:none}
   .panel h1{margin:0 0 2px;font-size:26px;font-weight:900}
   .panel h1 .ball{display:inline-block;animation:bounce 1.6s ease-in-out infinite}
+  #buildMark{float:right;margin-top:7px;font-size:9.5px;font-weight:800;letter-spacing:.04em;
+    color:rgba(188,212,242,.62);white-space:nowrap}
   @keyframes bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(40deg)}}
   .sub{margin:0 0 10px;color:#bcd4f2;font-weight:700;font-size:13.5px;line-height:1.55}
   .rowLabel{font-size:12.5px;font-weight:900;color:#8fb4e2;letter-spacing:.08em;margin:14px 2px 6px}
@@ -317,7 +319,7 @@
     #stage.narrow .teamTag{font-size:11.5px;padding:6px 7px;max-width:calc(var(--sw)*0.25)}
     #stage.narrow #scoreNums{font-size:24px;padding:3px 9px;gap:6px}
     #stage.narrow #clock{font-size:15px;padding:6px 8px}
-    #stage.narrow #pauseBtn,#stage.narrow #muteBtn{width:38px;height:38px}
+    #stage.narrow #pauseBtn,#stage.narrow #muteBtn{width:44px;height:44px}
     #stage.narrow #hudRow{gap:6px}
       #stage.short .mbtn{width:58px;height:58px;font-size:24px}
     #stage.short #actBtns{grid-template-columns:54px 64px 68px;grid-template-rows:68px;gap:7px}
@@ -367,16 +369,26 @@
     #stage.compact #lobby .panel>.sub{font-size:10.5px;line-height:1.3;
       white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #stage.compact .charCard canvas{width:30px;height:30px}
-    #stage.compact #lobby summary{min-height:24px}
-    #stage.compact #lobby .bigbtn{min-height:33px;margin:4px 0 0;font-size:12px;padding:4px 6px}
-    #stage.compact #lobby .bigbtn.ghost{min-height:27px}
-    #stage.compact .seg button{min-height:25px}
+    #stage.compact #lobby summary{min-height:28px}
+    #stage.compact #lobby .bigbtn{min-height:40px;margin:4px 0 0;font-size:12.5px;padding:4px 6px}
+    #stage.compact #lobby .bigbtn.ghost{min-height:34px}
+    #stage.compact .seg button{min-height:32px}
     #stage.compact #tourneyProgress{grid-area:tourney;align-self:center;
       margin:4px 0 0;padding:4px 8px;font-size:10.5px;line-height:1.3}
     #stage.compact #tourneyResetBtn{grid-area:reset;align-self:center}
     #stage.compact #tourneyProgress .tourneyChips{display:inline-flex;margin:0 0 0 6px;vertical-align:middle}
     #stage.compact .tourneyChips{gap:3px;margin-top:3px}
     #stage.compact .tchip{font-size:9.5px;padding:1px 6px}
+    /* larger lobby tap targets, paid for with tighter non-button spacing
+       so 遊び方・操作 stays on screen at phone landscape height */
+    #stage.compact .overlay{padding-top:5px;
+      padding-bottom:calc(max(var(--safe-bottom),var(--stage-bottom-pad)) + 5px)}
+    #stage.compact #lobby .panel{padding-top:3px;padding-bottom:2px}
+    #stage.compact #lobby .panel h1{line-height:1.1}
+    #stage.compact #lobby .rowLabel{margin:3px 2px 2px}
+    #stage.compact .charCard canvas{width:25px;height:25px}
+    #stage.compact #tourneyProgress{margin:2px 0 0;padding:3px 8px}
+    #stage.compact #lobby details{margin:2px 0 0}
     #stage.compact #resultOverlay .panel{padding:8px 14px 10px}
     #stage.compact #resultTrophy{font-size:40px}
     #stage.compact #resultTitle{font-size:25px}
@@ -473,7 +485,7 @@
 
 <div class="overlay show" id="lobby">
   <div class="panel">
-    <h1><span class="ball">⚽</span> ヘッドサッカー！</h1>
+    <h1><span class="ball">⚽</span> ヘッドサッカー！<span id="buildMark">quality-20261229-1</span></h1>
     <p class="sub">家族6キャラ、大きい頭で1対1。通常90秒、勝ち抜き戦は1試合45秒。左があなたのゴール、右のゴールに決めよう！効果音あり（試合中の🔊で消せる）。</p>
 
     <div class="rowLabel">キャラを選んでね（能力と必殺技が違うよ）</div>
@@ -507,7 +519,7 @@
       <summary>遊び方・操作</summary>
       <div class="help">
         <b>左があなたのゴール（守る）、右があいてのゴール（攻める）</b>だよ。ボールは右のゴールに入れよう！<br>
-        <b>◀ ▶</b> で移動、<b>ジャンプ</b>でヘディング、<b>キック</b>でシュート。ボールの高さで弾道が変わるよ（低い球は浮き球、高い球は叩きつけ）。<br>
+        <b>◀ ▶</b> で移動、<b>ジャンプ</b>でヘディング、<b>キック</b>でシュート。ボールの高さで弾道が変わるよ（低い球は浮き球、高い球は叩きつけ）。<b>少し早く押しても大丈夫</b>：着地直前・キックの待ち時間中・必殺技でボールに近づく直前の入力は覚えていて、できるようになった瞬間に発動するよ。<br>
         <b>◀◀ / ▶▶ ダブルタップ</b>でダッシュ。速く動けて、相手にぶつかると体当たりで吹っ飛ばせる。<br>
         <b>相手を直接キック</b>：ボールより相手が近い（またはボールが遠い）ときにキックすると、ボールじゃなく相手を蹴れるよ。頭の上と画面上の<b>❤HPバー</b>が減っていって、<b>3〜4発で気絶</b>（約1.4秒。必殺技の気絶より短いよ）。しばらく蹴られなければHPは少しずつ回復、気絶から起きると全回復。蹴られた側は必殺ゲージが少し溜まるので、やり返しも狙える。キックボタンが光って「相手を蹴る！」になったら当たる距離だよ。<br>
         <b>キックオフ</b>は真ん中からじゃなく、ゴールごとに<b>交互</b>に、それぞれのキャラの前にボールが置かれるよ。番のキャラが最初に蹴れる（相手はその間センターラインを越えられない）。<br>
@@ -553,6 +565,8 @@
    大きい頭キャラ1対1 / 横視点 / 90秒 / ジャンプ・キック・必殺技
    BOT対戦 + 招待リンク2人対戦（MQTT中継・ホスト権威）/ 効果音あり・BGMなし
    ================================================================ */
+var BUILD_MARKER="quality-20261229-1";
+window.__HEAD_SOCCER_BUILD__=BUILD_MARKER;
 var $=function(id){return document.getElementById(id);};
 var clamp=function(v,a,b){return v<a?a:(v>b?b:v);};
 var lerp=function(a,b,t){return a+(b-a)*t;};
@@ -656,6 +670,8 @@ var bannerUntil=0, crowdExcite=0, netRipple=[0,0];
 var eventSeq=0, lastEvent=null;
 var camShakeX=0, camShakeY=0, camX=0;
 var matchId=0;
+var gameClockMs=0;        /* input-buffer clock: slows with hit-stop, pauses with the game */
+var gaugeWasFull=false;   /* one clear chime + pop when your special becomes ready */
 /* BOT勝ち抜き戦の進行（この端末に保存して途中から再開できる）。
    tourney.stage = 次に戦う相手の番号 0..5（クリア後は6）。
    tourneyActive = 今の試合が勝ち抜き戦かどうか（通常BOT戦・招待対戦では
@@ -715,8 +731,8 @@ function startMatch(newMode,chars){
     champ.gauge=40;champ.gaugeMul=1.25;
   }
   score=[0,0];timeLeft=(mode==="bot"&&tourneyActive)?TOURNEY_MATCH_TIME:MATCH_TIME;
-  paused=false;endGrace=0;
-  slowmo=1;slowmoT=0;hideCutin();
+  paused=false;endGrace=0;gaugeWasFull=false;
+  slowmo=1;slowmoT=0;hideCutin();clearInputBuffers();
   resetKickoff(0); /* first kickoff: left character, then it alternates */
   phase="countdown";phaseT=2.3; /* VS card, then straight to GO */
   document.body.classList.add("inmatch");
@@ -763,7 +779,8 @@ function drawVsPortrait(cvs,charIdx,face,champion){
 }
 function hideVsCard(){$("vsCard").classList.remove("show");}
 function startDemo(){
-  mode="demo";paused=false;hideVsCard();tourneyActive=false;
+  mode="demo";paused=false;hideVsCard();tourneyActive=false;gaugeWasFull=false;
+  clearInputBuffers();
   var a=Math.floor(Math.random()*CHARS.length),b;
   do{b=Math.floor(Math.random()*CHARS.length);}while(b===a);
   P=[makePlayer(0,a),makePlayer(1,b)];
@@ -882,9 +899,26 @@ function startTourneyMatch(){
 }
 
 /* ---------------- input ---------------- */
-function emptyInput(){return {move:0,dash:false,
-  press:{jump:false,kick:false,special:false}};}
-var localInput=emptyInput(), guestInput=emptyInput();
+function emptyInput(human){return {move:0,dash:false,human:!!human,
+  press:{jump:false,kick:false,special:false},
+  buffer:{jump:-1e9,kick:-1e9,special:-1e9},
+  bufferFresh:{jump:false,kick:false,special:false}};}
+var INPUT_BUFFER_MS={jump:190,kick:210,special:250};
+var localInput=emptyInput(true), guestInput=emptyInput(true);
+function clearInputBuffers(){
+  [localInput,guestInput].forEach(function(inp){
+    if(!inp)return;
+    inp.press={jump:false,kick:false,special:false};
+    inp.buffer={jump:-1e9,kick:-1e9,special:-1e9};
+    inp.bufferFresh={jump:false,kick:false,special:false};
+  });
+}
+function bufferPress(inp,action){
+  if(inp&&inp.buffer&&INPUT_BUFFER_MS[action]!=null){
+    inp.buffer[action]=gameClockMs;
+    inp.bufferFresh[action]=true;
+  }
+}
 var aiInput=[emptyInput(),emptyInput()];
 var keys={};
 function sideInput(s){
@@ -954,6 +988,12 @@ function vibrate(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
    keydown (and re-resumed on later taps if iOS interrupted it). Until
    then sfx() is a no-op and the game plays silently as before. */
 var audioCtx=null,audioMaster=null,audioMuted=false,noiseBuf=null,lastHeadSfxAt=0,audioGestureAt=0;
+var audioVoices=0,lastBounceSfxAt=0;
+function claimVoice(){
+  if(audioVoices>=18)return false;
+  audioVoices++;return true;
+}
+function releaseVoice(){audioVoices=Math.max(0,audioVoices-1);}
 function ensureAudio(fromGesture){
   if(fromGesture)audioGestureAt=performance.now();
   try{
@@ -980,19 +1020,21 @@ function ensureAudio(fromGesture){
     return true;
   }catch(e){return false;}
 }
-function tone(freq,dur,type,vol,slideTo,delay){
-  if(!audioCtx||audioMuted)return;
+function tone(freq,dur,type,vol,slideTo,delay,jitter){
+  if(!audioCtx||audioMuted||!claimVoice())return;
+  var pitch=1+(jitter?rand(-jitter,jitter):0);
   var t0=audioCtx.currentTime+(delay||0);
   var o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.type=type||"sine";o.frequency.setValueAtTime(freq,t0);
-  if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t0+dur);
+  o.type=type||"sine";o.frequency.setValueAtTime(freq*pitch,t0);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo*pitch),t0+dur);
   g.gain.setValueAtTime(0.0001,t0);
   g.gain.exponentialRampToValueAtTime(vol||.15,t0+.012);
   g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-  o.connect(g);g.connect(audioMaster);o.start(t0);o.stop(t0+dur+.05);
+  o.connect(g);g.connect(audioMaster);o.onended=releaseVoice;
+  o.start(t0);o.stop(t0+dur+.05);
 }
 function noiseHit(dur,vol,filterFreq,type,delay){
-  if(!audioCtx||audioMuted||!noiseBuf)return;
+  if(!audioCtx||audioMuted||!noiseBuf||!claimVoice())return;
   var t0=audioCtx.currentTime+(delay||0);
   var src=audioCtx.createBufferSource();src.buffer=noiseBuf;src.loop=true;
   var f=audioCtx.createBiquadFilter();f.type=type||"lowpass";f.frequency.value=filterFreq||800;
@@ -1000,12 +1042,12 @@ function noiseHit(dur,vol,filterFreq,type,delay){
   g.gain.setValueAtTime(0.0001,t0);
   g.gain.exponentialRampToValueAtTime(vol||.15,t0+.015);
   g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-  src.connect(f);f.connect(g);g.connect(audioMaster);
+  src.connect(f);f.connect(g);g.connect(audioMaster);src.onended=releaseVoice;
   src.start(t0);src.stop(t0+dur+.05);
 }
 function whistle(dur,delay){
   /* referee whistle: high square tone with a fast trill */
-  if(!audioCtx||audioMuted)return;
+  if(!audioCtx||audioMuted||!claimVoice())return;
   var t0=audioCtx.currentTime+(delay||0);
   var o=audioCtx.createOscillator(),g=audioCtx.createGain();
   var lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
@@ -1016,10 +1058,10 @@ function whistle(dur,delay){
   g.gain.exponentialRampToValueAtTime(.055,t0+.02);
   g.gain.setValueAtTime(.055,t0+Math.max(.02,dur-.05));
   g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-  o.connect(g);g.connect(audioMaster);
+  o.connect(g);g.connect(audioMaster);o.onended=releaseVoice;
   o.start(t0);lfo.start(t0);o.stop(t0+dur+.05);lfo.stop(t0+dur+.05);
 }
-function sfx(name,force){
+function sfx(name,force,detail){
   if(!audioCtx||audioMuted)return;
   if(mode==="demo"&&!force)return; /* attract mode behind the lobby stays quiet */
   if(audioCtx.state!=="running"){
@@ -1030,23 +1072,69 @@ function sfx(name,force){
        than queueing a burst for whenever audio returns. */
     if(audioCtx.state!=="running"&&performance.now()-audioGestureAt>1200)return;
   }
+  var power=typeof detail==="number"?clamp(detail,0,1.4):1;
   switch(name){
-    case "click":tone(660,.07,"triangle",.12,880);break;
-    case "jump":tone(320,.16,"sine",.1,560);break;
-    case "kick":noiseHit(.12,.22,900);tone(170,.14,"sine",.26,55);break;
+    case "click":tone(660,.07,"triangle",.12,880,0,.015);break;
+    case "select":tone(540+((detail||0)*55),.1,"triangle",.12,810+((detail||0)*55));break;
+    case "jump":tone(320,.16,"sine",.1,560,0,.035);break;
+    case "dash":noiseHit(.16,.055,1800,"bandpass");tone(240,.13,"sine",.045,420,0,.04);break;
+    case "kick":
+      /* stronger kicks land lower and heavier; slight pitch drift stops
+         repeated kicks sounding like the exact same sample */
+      noiseHit(.12,.18+.07*power,760+260*power);
+      tone(190-42*power,.15,"sine",.2+.08*power,52,0,.045);break;
     case "whoosh":noiseHit(.14,.07,2400,"bandpass");break;
-    case "head":noiseHit(.09,.14,650);tone(140,.1,"sine",.16,70);break;
-    case "post":tone(932,.5,"triangle",.16);tone(1397,.38,"sine",.1,null,.01);
+    case "head":noiseHit(.09,.11+.05*power,650);
+      tone(155-25*power,.11,"sine",.13+.05*power,68,0,.04);break;
+    case "bounce":noiseHit(.07,.07,520);tone(125,.09,"sine",.09,62,0,.05);break;
+    case "post":tone(932,.5,"triangle",.16,0,0,.012);tone(1397,.38,"sine",.1,null,.01);
       tone(1865,.25,"sine",.05,null,.02);break;
-    case "hit":noiseHit(.14,.24,1100);tone(220,.16,"square",.1,90);break;
+    case "hit": {
+      var ko=!!(detail&&detail.ko),dmg=(detail&&detail.dmg)||28;
+      noiseHit(ko?.22:.14,ko?.3:.24,ko?760:1100);
+      tone(ko?150:220,ko?.28:.16,"square",ko?.14:.1,ko?48:90,0,.035);
+      tone(ko?82:120,ko?.34:.18,"sine",ko?.24:.15,42,0,.03);
+      if(dmg>=34)tone(880,.09,"triangle",.05,620,.025);
+      break;
+    }
+    case "tackle":noiseHit(.17,.22,820);tone(145,.2,"sine",.2,52,0,.04);break;
+    case "gauge":[784,1047,1319].forEach(function(f,i){
+      tone(f,.18,"triangle",.09,null,i*.055);});break;
     case "stun":tone(720,.45,"sawtooth",.09,140);noiseHit(.22,.18,700);
       tone(110,.3,"sine",.2,45);break;
-    case "special":tone(240,.5,"sawtooth",.1,1250);tone(480,.5,"square",.05,1900,.04);
-      noiseHit(.45,.1,3200,"highpass",.05);
-      /* launch boom + sparkle, kept under the existing levels */
-      tone(95,.42,"sine",.22,42,.02);noiseHit(.34,.16,520,"lowpass",.02);
-      [880,1319,1760].forEach(function(f,i){
-        tone(f,.22,"triangle",.07,null,.1+i*.09);});break;
+    case "special": {
+      /* one shared launch boom, then a clearly different synth voice
+         for each character's move (no audio files, no BGM) */
+      tone(92,.4,"sine",.2,40,.01);noiseHit(.32,.14,520,"lowpass",.01);
+      if(detail==="shrink"){
+        tone(1180,.34,"sine",.11,520,.02);tone(1760,.3,"triangle",.07,760,.08);
+        [1568,1319,1047].forEach(function(f,i){tone(f,.16,"sine",.06,null,.1+i*.07);});
+      }else if(detail==="onara"){
+        tone(105,.52,"sawtooth",.1,330,.02);noiseHit(.5,.15,430,"lowpass",.02);
+        [165,220,294,392].forEach(function(f,i){
+          tone(f,.15,"sine",.09,f*1.45,.06+i*.09,.05);});
+      }else if(detail==="beam"){
+        tone(1420,.42,"sawtooth",.085,2650,.015);tone(2380,.3,"square",.04,3200,.05);
+        noiseHit(.38,.1,4200,"highpass",.03);
+      }else if(detail==="curve"){
+        [620,880,700,1047].forEach(function(f,i){
+          tone(f,.2,"triangle",.1,f*1.18,.03+i*.1);});
+        noiseHit(.42,.055,2400,"bandpass",.04);
+      }else if(detail==="sakura"){
+        [880,1175,1568,1319,1760].forEach(function(f,i){
+          tone(f,.3,"sine",.075,null,.03+i*.075);});
+        noiseHit(.3,.035,5200,"highpass",.05);
+      }else if(detail==="drill"){
+        [196,294,392,587,784].forEach(function(f,i){
+          tone(f,.16,"sawtooth",.07,f*1.35,.02+i*.07,.015);});
+        noiseHit(.46,.11,1500,"bandpass",.02);
+      }else{
+        tone(240,.5,"sawtooth",.1,1250);noiseHit(.45,.1,3200,"highpass",.05);
+        [880,1319,1760].forEach(function(f,i){
+          tone(f,.22,"triangle",.07,null,.1+i*.09);});
+      }
+      break;
+    }
     case "goal":whistle(.32,0);noiseHit(.95,.15,1600,"bandpass",.05);
       tone(80,.5,"sine",.24,38,0);noiseHit(.4,.17,480,"lowpass",0);
       [523,659,784,1047,1319].forEach(function(f,i){tone(f,.36,"triangle",.15,null,.06+i*.11);});
@@ -1070,7 +1158,9 @@ function setMuted(v){
 document.addEventListener("pointerdown",function(e){
   ensureAudio(true);
   var t=e.target;
-  if(t&&t.closest&&t.closest(".bigbtn,.charCard,.seg button,#pauseBtn,#muteBtn,#muteBtn2"))
+  var card=t&&t.closest?t.closest(".charCard"):null;
+  if(card)sfx("select",true,Number(card.getAttribute("data-char")||0));
+  else if(t&&t.closest&&t.closest(".bigbtn,.seg button,#pauseBtn,#muteBtn,#muteBtn2"))
     sfx("click",true);
 },true);
 document.addEventListener("touchend",function(){ensureAudio(true);},{capture:true,passive:true});
@@ -1109,6 +1199,21 @@ function flashScreen(x,y,rgb,strength){
   screenFlash={t:0,life:.3,rgb:rgb,x:x,y:y,
     strength:(strength||1)*(REDUCED_MOTION?.35:1)};
 }
+/* Short, capped hit-stop for contact that should feel heavy. It reuses
+   the existing slow-motion clock, so host physics, guest prediction and
+   the input buffer all freeze together; it never extends the special
+   cut-in or goal slow-motion already in progress. */
+var hitStopReadyAt=0;
+function hitStop(seconds,scale,shakeAmp){
+  if(mode==="demo"||gameClockMs<hitStopReadyAt)return;
+  hitStopReadyAt=gameClockMs+120;
+  var dur=Math.min(seconds||.04,.11)*(REDUCED_MOTION?.45:1);
+  if(slowmoT<dur){
+    slowmoT=dur;
+    slowmo=Math.min(slowmo,scale==null?.16:scale);
+  }
+  if(shakeAmp)shake=Math.max(shake,Math.min(shakeAmp,REDUCED_MOTION?.2:.52));
+}
 function spawnStreaks(x,y,dir,n,colors,speed){
   for(var i=0;i<n&&particles.length<340;i++){
     var a=rand(-.85,.85)+(dir>0?0:Math.PI),s=rand(speed*.55,speed);
@@ -1145,6 +1250,7 @@ function spawnGoalFx(side,special){
 }
 function spawnConfetti(side){
   var cols=side===0?["#60a5fa","#facc15","#ffffff","#34d399"]:["#f87171","#facc15","#ffffff","#f9a8d4"];
+  if(confetti.length>170)confetti.splice(0,confetti.length-170);
   for(var i=0;i<130;i++){
     confetti.push({x:rand(-HALF,HALF),y:rand(8.5,12.5),vx:rand(-1.6,1.6),vy:rand(-2.4,-.4),
       rot:Math.random()*TAU,vr:rand(-7,7),life:rand(1.6,2.8),t:0,
@@ -1163,11 +1269,12 @@ function spawnFloater(x,y,text,color){
 /* ---------------- actions ---------------- */
 function goalDir(side){return side===0?1:-1;} /* direction side attacks */
 function tryJump(p){
-  if(!p.onGround||p.stumbleT>0||p.stunT>0)return;
+  if(!p.onGround||p.stumbleT>0||p.stunT>0)return false;
   var f=(p.frozenT>0?.55:1)*(p.shrinkT>0?.82:1);
   p.vy=p.prm.jumpV*f;p.onGround=false;p.squash=-.35;
   if(p.side===mySide)sfx("jump");
   spawnGrass(p.x,0,5);
+  return true;
 }
 /* ---- direct kick: kick the OPPONENT, not the ball ----
    When the opponent is the nearer target (or the ball is out of kick
@@ -1200,16 +1307,17 @@ function directKickTarget(p){
   return foe;
 }
 function directKickHit(p,foe){
-  sfx("hit");
   p.kickCd=.55; /* heavier swing than a ball kick */
   var dir=p.face;
   var dmg=Math.round(20+CHARS[p.char].kick*2.8); /* 28 / 31 / 34 */
   foe.hp=clamp((foe.hp==null?100:foe.hp)-dmg,0,100);
+  sfx("hit",false,{dmg:dmg,ko:foe.hp<=0});
+  hitStop(foe.hp<=0?.085:.05,foe.hp<=0?.08:.14,foe.hp<=0?.36:.2);
   foe.hurtCd=.5;foe.hurtT=.35;foe.hpRegenDelay=3;
   foe.squash=.45;foe.dashT=0;
-  spawnBurst(foe.x,foe.y+1.5,16,["#fde047","#ffffff","#f87171"],6.5);
+  spawnBurst(foe.x,foe.y+1.5,16,["#fde047","#ffffff","#f87171"],6.5,"star",1.15);
   spawnRing(foe.x,foe.y+1.3,"rgba(253,224,71,.9)");
-  shake=Math.max(shake,.2);
+  spawnStreaks(foe.x,foe.y+1.4,dir,7,["#fde047","#ffffff","#f87171"],9);
   if(foe.hp<=0){
     /* knockout: 1.4s, shorter than any special-ball knockout */
     foe.stunT=1.4;foe.stunDur=1.4;foe.knockDir=dir;
@@ -1218,8 +1326,7 @@ function directKickHit(p,foe){
     foe.vx=dir*9.5;foe.vy=Math.max(foe.vy,6.8);foe.onGround=false;
     foe.gauge=clamp(foe.gauge+12,0,100); /* comeback charge */
     spawnFloater(foe.x,foe.y+3.1,"💫 気絶！","#ffe45e");
-    spawnBurst(foe.x,foe.y+2,26,["#ffe45e","#ffffff","#f87171"],8.5);
-    shake=Math.max(shake,.36);
+    spawnBurst(foe.x,foe.y+2,26,["#ffe45e","#ffffff","#f87171"],8.5,"star",1.35);
     if(mode!=="demo"){
       if(p.side===mySide){toast("👟 直接キックで気絶させた！今がチャンス！",1700);vibrate([35,40,70]);}
       else{toast("💫 何回も蹴られて気絶！起きるまで動けない…",1800);vibrate([60,50,110]);}
@@ -1244,14 +1351,13 @@ function directKickHit(p,foe){
   }
 }
 function tryKick(p,inp){
-  if(phase!=="play"||p.kickCd>0||p.stumbleT>0||p.stunT>0)return;
+  if(phase!=="play"||p.kickCd>0||p.stumbleT>0||p.stunT>0)return false;
   p.kickT=.3;p.kickCd=.34;
   var foeHit=directKickTarget(p);
-  if(foeHit){directKickHit(p,foeHit);return;}
+  if(foeHit){directKickHit(p,foeHit);return true;}
   var fx=p.x+p.face*.85, fy=p.y+.75;
   var dx=ball.x-fx, dy=ball.y-fy, d=Math.hypot(dx,dy);
-  if(d>2.05){if(p.side===mySide)sfx("whoosh");return;} /* whiff */
-  sfx("kick");
+  if(d>2.05){if(p.side===mySide)sfx("whoosh");return true;} /* whiff: swing happened */
   var dir=goalDir(p.side);
   /* aim: ball height decides loft; holding toward goal = power, away = lob/clear */
   var toward=inp.move*dir; /* 1 toward goal, -1 away */
@@ -1262,6 +1368,7 @@ function tryKick(p,inp){
   else ang=.52;                              /* rising shot */
   if(toward<-0.5)ang=.95;                    /* lob / clear */
   if(toward>0.5){power*=1.14;ang*=.72;}
+  sfx("kick",false,clamp(power/25,.65,1.25));
   /* if ball is behind, kick it the way the player faces instead */
   var kickDir=(Math.sign(ball.x-p.x)||p.face);
   if(kickDir!==dir&&toward>=-0.5){kickDir=dir;}
@@ -1273,20 +1380,22 @@ function tryKick(p,inp){
   if(p.touchGaugeCd<=0){p.gauge=clamp(p.gauge+6*CHARS[p.char].gaugeRate*(p.gaugeMul||1),0,100);p.touchGaugeCd=.8;}
   spawnRing(ball.x,ball.y,"rgba(255,255,255,.85)");
   spawnGrass(ball.x,Math.max(0,ball.y-.4),5);
-  shake=Math.max(shake,.12);
+  spawnStreaks(ball.x,ball.y,kickDir,power>23?9:6,
+    ["#ffffff","#ffe45e","#bbf7d0"],11+power*.18);
+  hitStop(power>23?.04:.028,.2,.12);
   if(p.side===mySide&&mode!=="demo")vibrate(12);
+  return true;
 }
-function trySpecial(p){
-  if(phase!=="play"||p.stumbleT>0||p.stunT>0)return;
+function trySpecial(p,fromBuffer){
+  if(phase!=="play"||p.stumbleT>0||p.stunT>0)return false;
   if(p.gauge<100){
-    if(p.side===mySide&&mode!=="demo")toast("必殺ゲージがまだ溜まってないよ");
-    return;
+    if(p.side===mySide&&mode!=="demo"&&!fromBuffer)
+      toast("必殺ゲージがまだ溜まってないよ");
+    return true; /* not buffered: pressing early must not store a free special */
   }
   var d=Math.hypot(ball.x-p.x,ball.y-(p.y+1.6));
-  if(d>3.9){
-    if(p.side===mySide&&mode!=="demo")toast("ボールに近づいてから必殺技！");
-    return;
-  }
+  if(d>3.9)return false; /* buffered briefly: stepping into range fires it */
+
   var c=CHARS[p.char],dir=goalDir(p.side),foe=P[1-p.side];
   p.gauge=0;p.kickT=.45;p.kickCd=.5;
   ball.lastTouch=p.side;ball.special=c.special;ball.specialSide=p.side;ball.specialT=0;
@@ -1340,14 +1449,15 @@ function trySpecial(p){
      the move and brace, short enough not to stall the match. Held move
      input still applies the moment play resumes. */
   slowmo=.06;slowmoT=.48;
-  shake=Math.max(shake,.26);
-  sfx("special");
+  shake=Math.max(shake,REDUCED_MOTION?.16:.26);
+  sfx("special",false,c.special);
   spawnSpecialFx(ball.x,ball.y,c.special,dir);
   if(mode!=="demo"){
     showCutin(p.char,p.side);
   }
   pushEvent("special",c.specialName,c.name+"の必殺技！",p.side);
   if(mode!=="demo")vibrate(p.side===mySide?[30,40,60]:[20,30,40]);
+  return true;
 }
 function applySpecialBall(dt){
   if(!ball.special)return;
@@ -1431,8 +1541,8 @@ function onSpecialHit(p,impact){
   spawnStreaks(p.x,p.y+2,dir,12,hitFx.colors,13);
   flashScreen(p.x,p.y+2,hitFx.flash,.8);
   spawnGrass(p.x,Math.max(0,p.y),8);
-  shake=Math.max(shake,.42);
-  slowmo=Math.min(slowmo,.35);slowmoT=Math.max(slowmoT,.22);
+  shake=Math.max(shake,REDUCED_MOTION?.2:.42);
+  slowmo=Math.min(slowmo,.18);slowmoT=Math.max(slowmoT,.22);
   if(mode!=="demo"){
     if(p.side===mySide){
       toast("💫 必殺ボール直撃！吹き飛んで気絶…動けない！",1900);
@@ -1442,7 +1552,7 @@ function onSpecialHit(p,impact){
       vibrate(35);
     }
   }
-  pushEvent("stun",CHARS[p.char].name,"",p.side);
+  pushEvent("stun",CHARS[p.char].name,ball.special,p.side);
   ball.special=null;ball.specialSide=-1;
 }
 /* Keep the ball inside the world after a player shoves it. A ball
@@ -1518,9 +1628,14 @@ function collidePlayerBall(p,dt){
         p.gauge=clamp(p.gauge+5*CHARS[p.char].gaugeRate*(p.gaugeMul||1),0,100);p.touchGaugeCd=.8;}
       p.headHitT=.18;p.squash=.3;
       if(Math.abs(vn)>6.5&&performance.now()-lastHeadSfxAt>140){
-        lastHeadSfxAt=performance.now();sfx("head");}
+        lastHeadSfxAt=performance.now();
+        sfx("head",false,clamp(Math.abs(vn)/14,.6,1.25));}
       spawnRing(ball.x,ball.y,"rgba(255,255,255,.7)");
-      if(Math.abs(vn)>9)shake=Math.max(shake,.14);
+      if(Math.abs(vn)>9){
+        spawnStreaks(ball.x,ball.y,Math.sign(ball.vx)||goalDir(p.side),6,
+          ["#ffffff","#bbf7d0"],10);
+        hitStop(Math.abs(vn)>13?.045:.03,.18,.14);
+      }
     }
     return;
   }
@@ -1547,6 +1662,45 @@ function collidePlayerBall(p,dt){
       capBallSpeed();
       onSpecialHit(p,Math.abs(vn2));
       ball.lastTouch=p.side;
+    }
+  }
+}
+/* Human presses are remembered for a short window (jump 190ms, kick
+   210ms, special 250ms of game time). A press slightly before landing,
+   during kick cooldown/stumble, or just before stepping into special
+   range fires on the first frame it becomes legal instead of being
+   dropped. A kick whiff still counts as the swing, and a special press
+   without a full gauge is never stored. BOT presses stay immediate. */
+function consumeInputActions(p,inp){
+  var actions=["jump","kick","special"];
+  for(var i=0;i<actions.length;i++){
+    var action=actions[i];
+    function attempt(fromBuffer){
+      if(action==="jump")return tryJump(p);
+      if(action==="kick")return tryKick(p,inp);
+      return trySpecial(p,fromBuffer);
+    }
+    if(inp.press[action]){
+      inp.press[action]=false;
+      if(inp.human)bufferPress(inp,action);
+      else {attempt(false);continue;}
+    }
+    if(!inp.human||!inp.buffer)continue;
+    var at=inp.buffer[action];
+    if(at<-1e8)continue;
+    if(gameClockMs-at<=INPUT_BUFFER_MS[action]){
+      var fresh=!!inp.bufferFresh[action];
+      inp.bufferFresh[action]=false;
+      if(attempt(!fresh)){
+        inp.buffer[action]=-1e9;
+      }
+    }else{
+      inp.buffer[action]=-1e9;
+      inp.bufferFresh[action]=false;
+      if(action==="special"&&p.side===mySide&&mode!=="demo"&&mode!=="guest"&&
+         phase==="play"&&p.gauge>=100&&p.stunT<=0&&
+         Math.hypot(ball.x-p.x,ball.y-(p.y+1.6))>3.9)
+        toast("ボールに近づいてから必殺技！");
     }
   }
 }
@@ -1581,14 +1735,16 @@ function updatePlayer(p,inp,dt){
   p.blinkT=Math.max(0,p.blinkT-dt);
   p.gauge=clamp(p.gauge+dt*3.5*CHARS[p.char].gaugeRate*(p.gaugeMul||1)*(p.shrinkT>0?1.3:1),0,100);
 
-  if(inp.press.jump)tryJump(p);
-  if(inp.press.kick)tryKick(p,inp);
-  if(inp.press.special)trySpecial(p);
+  consumeInputActions(p,inp);
 
   var frozen=p.frozenT>0?.48:1;
   var stunned=p.stunT>0;
   var wantDash=inp.dash&&p.dashCd<=0&&p.stumbleT<=0&&!stunned;
-  if(wantDash&&p.dashT<=0&&inp.move!==0){p.dashT=.34;p.dashCd=.75;}
+  if(wantDash&&p.dashT<=0&&inp.move!==0){
+    p.dashT=.34;p.dashCd=.75;
+    if(p.side===mySide&&mode!=="demo")sfx("dash");
+    spawnGrass(p.x,0,4);
+  }
   p.dashT=Math.max(0,p.dashT-dt);
   var maxSp=p.prm.speed*frozen*(p.dashT>0?1.42:1)*(p.stumbleT>0?.25:1)*(p.shrinkT>0?.78:1);
   if(!p.onGround)maxSp*=.92;
@@ -1610,8 +1766,11 @@ function updatePlayer(p,inp,dt){
   p.vy-=GRAV*dt;
   p.x+=p.vx*dt;p.y+=p.vy*dt;
   if(p.y<=0){
-    if(!p.onGround&&p.vy<-5){p.squash=.42;spawnGrass(p.x,0,stunned?14:6);
-      if(stunned){shake=Math.max(shake,.16);spawnRing(p.x,.4,"rgba(255,255,255,.8)");}}
+    if(!p.onGround&&p.vy<-3.4){
+      p.squash=p.vy<-5?.42:.26;
+      spawnGrass(p.x,0,stunned?14:(p.vy<-5?7:4));
+      if(stunned){hitStop(.04,.2,.16);spawnRing(p.x,.4,"rgba(255,255,255,.8)");}
+    }
     p.y=0;p.vy=0;p.onGround=true;
   }else p.onGround=false;
   p.x=clamp(p.x,-WALL+1.1,WALL-1.1);
@@ -1626,6 +1785,8 @@ function updatePlayer(p,inp,dt){
   if(p.dashT>0&&Math.abs(p.vx)>6&&Math.random()<.7)
     particles.push({x:p.x-p.face*.5,y:p.y+rand(.1,1.1),vx:-p.vx*.25,vy:rand(.4,1.4),
       life:.32,t:0,size:rand(.07,.16),color:"rgba(255,255,255,.85)",grav:0});
+  else if(p.onGround&&Math.abs(p.vx)>7.4&&Math.random()<dt*7)
+    spawnGrass(p.x-Math.sign(p.vx)*.45,0,1);
 }
 function playerContact(dt){
   var a=P[0],b=P[1];
@@ -1672,8 +1833,10 @@ function playerContact(dt){
          &&def.stumbleT<=0&&def.stunT<=0&&atk.stunT<=0&&Math.abs(atk.y-def.y)<1.6){
         def.stumbleT=.85;def.vx=atk.vx*.85;def.vy=Math.max(def.vy,3.2);def.onGround=false;
         atk.dashT=0;atk.vx*=.45;
-        spawnBurst(def.x,def.y+1.6,14,["#fde68a","#ffffff"],6);
-        shake=Math.max(shake,.22);
+        spawnBurst(def.x,def.y+1.6,14,["#fde68a","#ffffff"],6,"star",1.1);
+        spawnStreaks(def.x,def.y+1.5,Math.sign(atk.vx)||atk.face,7,
+          ["#fde68a","#ffffff"],9);
+        sfx("tackle");hitStop(.05,.14,.22);
         if(atk.side===mySide&&mode!=="demo"){toast("体当たり成功！");vibrate(22);}
         pushEvent("toast","体当たり！","",atk.side);
       }
@@ -1754,7 +1917,13 @@ function updateBall(dt){
   /* ground */
   if(ball.y<BALL_R){
     ball.y=BALL_R;
-    if(ball.vy<-2.2){ball.vy=-ball.vy*.72;spawnGrass(ball.x,0,4);}
+    if(ball.vy<-2.2){
+      var bounceImpact=-ball.vy;
+      ball.vy=-ball.vy*.72;spawnGrass(ball.x,0,bounceImpact>7?7:4);
+      if(bounceImpact>6&&performance.now()-lastBounceSfxAt>180){
+        lastBounceSfxAt=performance.now();sfx("bounce");
+      }
+    }
     else ball.vy=0;
     ball.vx*=Math.exp(-1.15*dt);
     if(Math.abs(ball.vx)<.12)ball.vx=0;
@@ -1773,7 +1942,10 @@ function updateBall(dt){
       var vn=ball.vx*nx+ball.vy*ny;
       if(vn<0){ball.vx-=1.78*vn*nx;ball.vy-=1.78*vn*ny;
         if(Math.abs(vn)>2.5)sfx("post");
-        shake=Math.max(shake,.18);spawnRing(ball.x,ball.y,"rgba(255,255,255,.9)");
+        spawnRing(ball.x,ball.y,"rgba(255,255,255,.9)");
+        spawnBurst(ball.x,ball.y,10,["#ffffff","#fde047"],6,"star",1);
+        if(Math.abs(vn)>7)hitStop(.045,.14,.2);
+        else shake=Math.max(shake,REDUCED_MOTION?.08:.14);
         if(mode!=="demo")toast("バーに当たった！");}
       /* balanced dead on top of the post: tip back toward the pitch */
       if(ny>.75&&Math.abs(ball.vx)<1.4)ball.vx-=Math.sign(gx)*3.2*dt;
@@ -1820,7 +1992,8 @@ function onGoal(side){
   score[side]++;lastScorer=side;
   phase="goal";phaseT=1.5;crowdExcite=1;hideCutin(); /* GOAL banner takes over */
   netRipple[side===0?1:0]=1;
-  shake=Math.max(shake,.5);slowmo=.3;slowmoT=.4;
+  shake=Math.max(shake,REDUCED_MOTION?.22:.5);
+  slowmo=REDUCED_MOTION?.45:.18;slowmoT=REDUCED_MOTION?.2:.36;
   P[side].celebrate=1.4;
   P[side].gauge=clamp(P[side].gauge+8,0,100);
   P[1-side].gauge=clamp(P[1-side].gauge+14,0,100);
@@ -1831,7 +2004,7 @@ function onGoal(side){
   sfx("goal");
   showBanner("GOAL!!",mode==="demo"?"":(mine?"あなたのゴール！⚽":"あいてのゴール…"),1200,
     side===0?"#7db4ff":"#ff9a8a");
-  pushEvent("goal","GOAL!!",side===0?"左のゴール！":"右のゴール！",side);
+  pushEvent("goal","GOAL!!",goalSpecial||"",side);
   spawnConfetti(side);
   updateHud();
   if(mine)vibrate([40,60,90]);
@@ -2113,7 +2286,9 @@ function update(dt){
   for(var s=0;s<steps;s++){
     for(var t2=0;t2<2;t2++){
       var inp=sideInput(t2);
-      if(s>0)inp={move:inp.move,dash:inp.dash,press:{jump:false,kick:false,special:false}};
+      if(s>0)inp={move:inp.move,dash:inp.dash,human:inp.human,
+        press:{jump:false,kick:false,special:false},
+        buffer:inp.buffer,bufferFresh:inp.bufferFresh};
       var pl2=P[t2];
       var savedSpeed=pl2.prm.speed;
       if(pl2.aiSpeedMul&&((mode==="bot"&&t2===1)||mode==="demo"))
@@ -2178,6 +2353,16 @@ function updateHud(){
   gl.classList.toggle("full",P[l].gauge>=100);
   gr.classList.toggle("full",P[r].gauge>=100);
   $("btnSpecial").classList.toggle("ready",P[mySide].gauge>=100);
+  if(P[mySide].gauge<100)gaugeWasFull=false;
+  else if(phase==="play"||phase==="countdown"){
+    if(!gaugeWasFull){
+      sfx("gauge");
+      spawnFloater(P[mySide].x,P[mySide].y+3.7,"⚡ 必殺OK！","#ffe45e");
+      spawnRing(P[mySide].x,P[mySide].y+1.7,"rgba(255,228,94,.9)",7,.42,4);
+      vibrate(18);
+    }
+    gaugeWasFull=true;
+  }
   var hpEls=[$("hpL"),$("hpR")],hpVals=[P[l].hp,P[r].hp];
   for(var hi=0;hi<2;hi++){
     var hpv=clamp(hpVals[hi]==null?100:hpVals[hi],0,100);
@@ -3033,8 +3218,9 @@ function drawScene(now){
   var camTarget=clamp(ball.x*.55+(P[mySide]?P[mySide].x*.1:0),-camLimit,camLimit);
   camX=lerp(camX,camTarget,camLimit>0?.055:.25);
   if(camLimit===0)camX=0;
-  camShakeX=shake>0?rand(-1,1)*shake*14:0;
-  camShakeY=shake>0?rand(-1,1)*shake*10:0;
+  var shakePx=shake*(REDUCED_MOTION?.35:1);
+  camShakeX=shakePx>0?rand(-1,1)*shakePx*14:0;
+  camShakeY=shakePx>0?rand(-1,1)*shakePx*10:0;
   /* living crowd: gentle bobbing normally, jumping after a goal */
   {
     var cols=["#fca5a5","#93c5fd","#fde68a","#a7f3d0","#ffffff"];
@@ -3433,7 +3619,7 @@ function onData(d){
   }
   if(d.t==="press"&&role==="host"&&mode==="host"){
     if(seenPress[d.pid])return;seenPress[d.pid]=1;
-    if(guestInput.press[d.a]!==undefined)guestInput.press[d.a]=true;
+    if(guestInput.press[d.a]!==undefined)bufferPress(guestInput,d.a);
     return;
   }
   if(d.t==="pauseReq"&&role==="host"&&mode==="host"){setPaused(true);return;}
@@ -3564,34 +3750,56 @@ function handleGuestEvent(ev){
     hideCutin();
     showBanner("GOAL!!",mine?"あなたのゴール！⚽":"あいてのゴール…",1200,
       ev.side===0?"#7db4ff":"#ff9a8a");
-    spawnConfetti(ev.side);spawnGoalFx(ev.side,ball.special);crowdExcite=1;shake=Math.max(shake,.5);
+    spawnConfetti(ev.side);spawnGoalFx(ev.side,ev.sub||ball.special);crowdExcite=1;
+    shake=Math.max(shake,REDUCED_MOTION?.22:.5);
+    slowmo=REDUCED_MOTION?.45:.18;slowmoT=REDUCED_MOTION?.2:.36;
     netRipple[ev.side===0?1:0]=1;
     if(mine)vibrate([40,60,90]);
   }else if(ev.type==="special"){
     /* same cut-in + hit-stop on the guest screen: the host sim is frozen,
        so snapshots hold still, and local prediction freezes too */
     slowmo=.06;slowmoT=.48;
-    shake=Math.max(shake,.26);
-    sfx("special");
+    shake=Math.max(shake,REDUCED_MOTION?.16:.26);
+    sfx("special",false,P[ev.side]?CHARS[P[ev.side].char].special:null);
     if(P[ev.side]){
       showCutin(P[ev.side].char,ev.side);
       spawnSpecialFx(ball.x,ball.y,CHARS[P[ev.side].char].special,goalDir(ev.side));
     }
     vibrate(ev.side===mySide?[30,40,60]:[20,30,40]);
   }else if(ev.type==="hit"){
-    sfx("hit");
+    sfx("hit",false,{dmg:Number(ev.main)||28,ko:false});
     var victim=P[ev.side];
-    if(victim)spawnFloater(victim.x,victim.y+3.1,"💥 -"+ev.main,"#fda4af");
+    if(victim){
+      spawnFloater(victim.x,victim.y+3.1,"💥 -"+ev.main,"#fda4af");
+      spawnBurst(victim.x,victim.y+1.5,14,["#fde047","#ffffff","#f87171"],6.5,"star",1.1);
+      spawnRing(victim.x,victim.y+1.3,"rgba(253,224,71,.9)");
+    }
+    hitStop(.05,.14,.2);
     if(ev.side===mySide){vibrate(35);
       if(Number(ev.sub)<=34)toast("⚠ HPが少ない！あと1発で気絶、離れて回復しよう",1500);}
     else{vibrate(20);
       if(Number(ev.sub)<=34)toast("👟 あと1発で気絶！",1100);}
-    shake=Math.max(shake,.2);
   }else if(ev.type==="stun"){
-    sfx("stun");
     var koVictim=P[ev.side];
-    if(ev.sub==="direct"&&koVictim)
-      spawnFloater(koVictim.x,koVictim.y+3.1,"💫 気絶！","#ffe45e");
+    if(ev.sub==="direct"){
+      sfx("hit",false,{dmg:34,ko:true});
+      if(koVictim){
+        spawnFloater(koVictim.x,koVictim.y+3.1,"💫 気絶！","#ffe45e");
+        spawnBurst(koVictim.x,koVictim.y+2,24,["#ffe45e","#ffffff","#f87171"],8.5,"star",1.3);
+        spawnRing(koVictim.x,koVictim.y+1.6,"rgba(253,224,71,.9)",9,.45,4);
+      }
+      hitStop(.085,.08,.36);
+    }else{
+      sfx("stun");
+      if(koVictim){
+        var koFx=SPECIAL_FX[ev.sub]||SPECIAL_FX.beam;
+        spawnBurst(koVictim.x,koVictim.y+2,34,koFx.colors.concat(["#ffffff"]),10,koFx.shape,1.55);
+        spawnRing(koVictim.x,koVictim.y+1.8,koFx.ring,11,.5,5);
+        flashScreen(koVictim.x,koVictim.y+2,koFx.flash,.75);
+      }
+      slowmo=Math.min(slowmo,.18);slowmoT=Math.max(slowmoT,.22);
+      shake=Math.max(shake,REDUCED_MOTION?.2:.42);
+    }
     if(ev.side===mySide){
       toast(ev.sub==="direct"?"💫 何回も蹴られて気絶！起きるまで動けない…"
         :"💫 必殺ボール直撃！吹き飛んで気絶…動けない！",1900);
@@ -3601,7 +3809,6 @@ function handleGuestEvent(ev){
         :"💫 相手が吹き飛んで気絶！今がチャンス！",1700);
       vibrate(35);
     }
-    shake=Math.max(shake,.42);
   }else if(ev.type==="toast"){
     if(ev.side===mySide)toast(ev.main);
   }else if(ev.type==="kickoff"){
@@ -3657,7 +3864,7 @@ function guestFrame(dt){
   var maxSp=stunnedMe?0:me.prm.speed*(localInput.dash?1.42:1)*(me.stumbleT>0?.25:1);
   /* during a special cut-in hit-stop the guest's own prediction freezes
      with everything else, so nobody gains ground while time is stopped */
-  var pdt=(slowmoT>0?dt*.06:dt);
+  var pdt=(slowmoT>0?dt*slowmo:dt);
   if((phase==="play"||phase==="countdown")&&!latest.paused&&!stunnedMe){
     var targetVx=worldMove*maxSp;
     var accel=me.onGround?52:30;
@@ -3702,6 +3909,7 @@ function guestFrame(dt){
 
 /* ---------------- pause / match flow UI ---------------- */
 function setPaused(v){
+  if(v)clearInputBuffers(); /* no stored press fires on resume */
   if(mode==="guest"){
     send({t:v?"pauseReq":"resumeReq"});
     if(v){$("pauseSub").textContent="ホストに一時停止を伝えたよ。";
@@ -3748,6 +3956,7 @@ function buildCharSelect(){
     var btn=document.createElement("button");
     btn.type="button";btn.className="charCard"+(i===myChar?" on":"");
     btn.setAttribute("aria-label",c.name);
+    btn.setAttribute("data-char",i);
     var cvs=document.createElement("canvas");
     cvs.width=160;cvs.height=160;
     var g=cvs.getContext("2d");
@@ -3828,16 +4037,33 @@ function localPress(action){
   }
   if(P[mySide]&&P[mySide].stunT>0&&mode!=="demo")
     toast("💫 気絶中！あと"+P[mySide].stunT.toFixed(1)+"秒動けないよ",900);
-  localInput.press[action]=true;
+  bufferPress(localInput,action);
 }
 function bindHold(id,on,off){
-  var el=$(id);
-  function start(e){e.preventDefault();el.classList.add("pressed");on();}
-  function end(e){if(e)e.preventDefault();el.classList.remove("pressed");if(off)off();}
+  var el=$(id),activePointer=null,captured=false;
+  function start(e){
+    e.preventDefault();
+    if(activePointer!==null)return; /* one finger owns this button */
+    activePointer=e.pointerId;
+    captured=false;
+    try{el.setPointerCapture(e.pointerId);captured=true;}catch(err){}
+    el.classList.add("pressed");on();
+  }
+  function end(e){
+    if(e&&activePointer!==null&&e.pointerId!==activePointer)return;
+    if(e)e.preventDefault();
+    activePointer=null;captured=false;
+    el.classList.remove("pressed");if(off)off();
+  }
   el.addEventListener("pointerdown",start);
   el.addEventListener("pointerup",end);
   el.addEventListener("pointercancel",end);
-  el.addEventListener("pointerleave",function(){el.classList.remove("pressed");if(off)off();});
+  el.addEventListener("lostpointercapture",function(e){
+    if(activePointer!==null&&e.pointerId===activePointer)end(null);
+  });
+  el.addEventListener("pointerleave",function(e){
+    if(!captured&&activePointer!==null&&e.pointerId===activePointer)end(e);
+  });
   el.addEventListener("contextmenu",function(e){e.preventDefault();});
 }
 bindHold("btnLeft",function(){moveLeft=true;tapDir(-1);},
@@ -3985,6 +4211,7 @@ function frame(now){
   var timeScale=1;
   if(slowmoT>0){slowmoT-=realDt;timeScale=slowmo;}
   else slowmo=lerp(slowmo,1,.2);
+  if(!paused)gameClockMs+=realDt*1000*timeScale;
   if(mode==="guest"){
     update(realDt); /* particles + guest interpolation */
   }else{
